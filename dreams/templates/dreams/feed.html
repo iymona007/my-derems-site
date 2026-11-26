@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Orzular lentasi{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Orzularingiz — osmondagi yulduzlar 🌠</h1>
+    <p class="hint">Orzularingizni ulashing, boshqalardan ilhom oling.</p>
+</section>
+
+{% if show_extras %}
+<section class="stats">
+    <div class="stat"><b>{{ stat_dreams }}</b><span>orzu</span></div>
+    <div class="stat"><b>{{ stat_achieved }}</b><span>amalga oshgan</span></div>
+    <div class="stat"><b>{{ stat_users }}</b><span>orzumand</span></div>
+    <div class="stat"><b>{{ stat_images }}</b><span>rasm</span></div>
+</section>
+
+<section class="widgets">
+    <div class="widget">
+        <h3>💫 Kun iqtibosi</h3>
+        <p class="quote">“{{ quote }}”</p>
+    </div>
+    <div class="widget">
+        <h3>🤲 Kun duosi</h3>
+        <p class="dua-ar small-ar" dir="rtl" lang="ar">{{ dua_of_day.arabic }}</p>
+        <p class="hint">{{ dua_of_day.meaning }}</p>
+        <a href="{% url 'duolar' %}" class="more">Barcha duolar →</a>
+    </div>
+    {% if door %}
+    <div class="widget">
+        <h3>🚪 Bugungi sirli eshik</h3>
+        <p><b>{{ door.title }}</b></p>
+        <p class="hint">{{ door.description|truncatechars:110 }}</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'mission' %}" class="btn btn-primary btn-sm">Ochish (+{{ door.xp_reward }} XP)</a>
+        {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Boshlash uchun ro'yxatdan o'ting</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="chips">
+    {% for value, label in categories %}
+        <a class="chip" href="?category={{ value }}">{{ label }}</a>
+    {% endfor %}
+</section>
+
+{% if popular %}
+    <h2 class="section-title">🔥 Eng mashhur orzular</h2>
+    <div class="grid">
+        {% for dream in popular %}{% include 'dreams/_card.html' %}{% endfor %}
+    </div>
+{% endif %}
+
+{% if achieved_dreams %}
+    <h2 class="section-title">🏆 Amalga oshgan orzular</h2>
+    <div class="grid">
+        {% for dream in achieved_dreams %}{% include 'dreams/_card.html' %}{% endfor %}
+    </div>
+{% endif %}
+
+{% endif %}
+
+<form method="get" class="filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="Orzu yoki muallifni qidiring...">
+    <select name="category">
+        <option value="">Barcha turkumlar</option>
+        {% for value, label in categories %}
+            <option value="{{ value }}"{% if value == category %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="stage">
+        <option value="">Barcha bosqichlar</option>
+        {% for value, label in stages %}
+            <option value="{{ value }}"{% if value == stage %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="mood">
+        <option value="">Barcha kayfiyatlar</option>
+        {% for value, label in moods %}
+            <option value="{{ value }}"{% if value == mood %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Qidirish</button>
+    {% if q or category or stage or mood %}
+        <a href="{% url 'home' %}" class="btn btn-ghost btn-sm">Tozalash</a>
+    {% endif %}
+</form>
+
+{% if show_extras and dreams %}<h2 class="section-title">🌠 Yangi orzular</h2>{% endif %}
+{% if dreams %}
+    <div class="grid">
+        {% for dream in dreams %}
+            {% include 'dreams/_card.html' %}
+        {% endfor %}
+    </div>
+    {% include 'dreams/_pagination.html' %}
+{% else %}
+    <p class="empty">Hech narsa topilmadi.{% if user.is_authenticated %} <a class="more" href="{% url 'dream_create' %}">Birinchi orzuni qo'shing →</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

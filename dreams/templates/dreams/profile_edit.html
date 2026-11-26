@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Profilni tahrirlash{% endblock %}
+{% block content %}
+<div class="form-box">
+    <h2>Profilni tahrirlash</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field">
+            <label for="{{ form.name.id_for_label }}">{{ form.name.label }}</label>
+            {{ form.name }}{{ form.name.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.bio.id_for_label }}">{{ form.bio.label }}</label>
+            {{ form.bio }}{{ form.bio.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.avatar.id_for_label }}">{{ form.avatar.label }}</label>
+            {{ form.avatar }}{{ form.avatar.errors }}
+        </div>
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+        <a href="{% url 'profile' user.username %}" class="btn btn-ghost">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

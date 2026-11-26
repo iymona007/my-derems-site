@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Duolar{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>🤲 Orzulaga yetish uchun duolar</h1>
+    <p class="hint">Harakat bilan birga duo ham orzu sari yo'lni yoritadi.</p>
+</section>
+
+<div class="duas">
+    {% for d in duas %}
+        <article class="form-box wide dua">
+            <h3>{{ forloop.counter }}. {{ d.title }}</h3>
+            {% if d.source %}<span class="badge">{{ d.source }}</span>{% endif %}
+            {% if d.intro %}<p class="hint">{{ d.intro }}</p>{% endif %}
+            {% if d.arabic %}<p class="dua-ar" dir="rtl" lang="ar">{{ d.arabic }}</p>{% endif %}
+            {% if d.reading %}<p><b>O'qilishi:</b> {{ d.reading }}</p>{% endif %}
+            <p class="{% if d.reading %}dua-meaning{% else %}dua-own{% endif %}">{% if d.reading %}<b>Ma'nosi:</b> {% endif %}{{ d.meaning }}</p>
+        </article>
+    {% endfor %}
+</div>
+{% endblock %}

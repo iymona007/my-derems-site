@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}{% if dream %}Orzuni tahrirlash{% else %}Yangi orzu{% endif %}{% endblock %}
+{% block content %}
+<div class="form-box wide">
+    <h2>{% if dream %}✏️ Orzuni tahrirlash{% else %}✨ Yangi orzu{% endif %}</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="field">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            {{ form.title }}{{ form.title.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            {{ form.description }}{{ form.description.errors }}
+        </div>
+
+        <div class="row">
+            <div class="field">
+                <label for="{{ form.category.id_for_label }}">{{ form.category.label }}</label>
+                {{ form.category }}{{ form.category.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.stage.id_for_label }}">{{ form.stage.label }}</label>
+                {{ form.stage }}{{ form.stage.errors }}
+            </div>
+        </div>
+        <div class="row">
+            <div class="field">
+                <label for="{{ form.mood.id_for_label }}">{{ form.mood.label }}</label>
+                {{ form.mood }}{{ form.mood.errors }}
+            </div>
+            <div class="field">
+                <label for="{{ form.visibility.id_for_label }}">{{ form.visibility.label }}</label>
+                {{ form.visibility }}{{ form.visibility.errors }}
+            </div>
+        </div>
+
+        {% if dream and dream.images.all %}
+            <div class="field">
+                <label>Mavjud rasmlar <span class="small">(o'chirish uchun belgilang)</span></label>
+                <div class="thumbs">
+                    {% for img in dream.images.all %}
+                        <label class="thumb">
+                            <img src="{{ img.image.url }}" alt="">
+                            <span><input type="checkbox" name="delete_images" value="{{ img.pk }}"> O'chirish</span>
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="field">
+            <label for="{{ form.images.id_for_label }}">{{ form.images.label }} <span class="small">(10 tagacha, har biri 5 MB gacha)</span></label>
+            {{ form.images }}{{ form.images.errors }}
+            <div class="thumbs" id="preview"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Saqlash</button>
+        <a href="{% if dream %}{% url 'dream_detail' dream.pk %}{% else %}{% url 'home' %}{% endif %}" class="btn btn-ghost">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

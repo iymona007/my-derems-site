@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Orzuni o'chirish{% endblock %}
+{% block content %}
+<div class="form-box">
+    <h2>🗑 Orzuni o'chirish</h2>
+    <p class="detail-text">“<b>{{ dream.title }}</b>” orzusi va uning barcha rasmlari, izohlari o'chiriladi. Bu amalni qaytarib bo'lmaydi.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Ha, o'chirish</button>
+        <a href="{% url 'dream_detail' dream.pk %}" class="btn btn-ghost">Bekor qilish</a>
+    </form>
+</div>
+{% endblock %}

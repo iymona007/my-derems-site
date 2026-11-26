@@ -1,0 +1,24 @@
+{% with cover=dream.images.all|first %}
+<article class="card">
+    <a href="{% url 'dream_detail' dream.pk %}" class="card-cover">
+        {% if cover %}
+            <img src="{{ cover.image.url }}" alt="{{ dream.title }}" loading="lazy">
+        {% else %}
+            <div class="card-cover-empty">🌙</div>
+        {% endif %}
+    </a>
+    <div class="card-body">
+        <div class="badges">
+            <span class="badge">{{ dream.get_category_display }}</span>
+            <span class="badge badge-{{ dream.stage }}">{{ dream.get_stage_display }}</span>
+            {% if dream.visibility == 'private' %}<span class="badge">🔒</span>{% endif %}
+        </div>
+        <h3><a href="{% url 'dream_detail' dream.pk %}">{{ dream.title }}</a></h3>
+        <p>{{ dream.description|truncatechars:120 }}</p>
+        <div class="card-foot">
+            <a href="{% url 'profile' dream.user.username %}">@{{ dream.user.username }}</a>
+            <span>❤ {{ dream.like_count }} · 💬 {{ dream.comment_count }}</span>
+        </div>
+    </div>
+</article>
+{% endwith %}

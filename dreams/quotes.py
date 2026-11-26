@@ -1,0 +1,17 @@
+QUOTES = [
+    "Orzu qilish — yo'lning boshlanishi, harakat esa uning davomi.",
+    "Katta yo'l ham birinchi qadamdan boshlanadi.",
+    "Bugun qilgan kichik ish ertangi katta natijaning poydevori.",
+    "Sabr qilgan murod-maqsadiga yetadi.",
+    "Ishonch bor joyda yo'l ham topiladi.",
+    "Yiqilish — xato emas, o'rnidan turmaslik xato.",
+    "Orzusi bor odam hech qachon yolg'iz emas.",
+    "Har bir buyuk ish bir paytlar faqat orzu edi.",
+    "Kechagi kuningdan ko'ra yaxshiroq bo'lishga harakat qil.",
+    "Qo'rquv bilan yonma-yon yurib ham oldinga borish mumkin.",
+    "Qatorasiga mayda g'alabalar katta orzuni haqiqatga aylantiradi.",
+    "Vaqt kutib turmaydi — boshlash uchun eng yaxshi payt bugun.",
+    "Ilm olgan odam yo'lini yorug' qiladi.",
+    "Halol mehnat hech qachon zoye ketmaydi.",
+    "Orzularingni yozib qo'y — yozilgan orzu rejaga aylanadi.",
+]
