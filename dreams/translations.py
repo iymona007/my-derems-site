@@ -340,3 +340,21 @@ _HABITS = [
 ]
 for _uz, _en, _ru in _HABITS:
     TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+_DUAS2 = [
+    ("Orzular amalga oshishi uchun", "For dreams to come true", "Чтобы мечты сбывались"),
+    ("Ishlar oson bo‘lishi uchun", "For ease in difficult matters", "Для облегчения дел"),
+    ("Dunyo va oxirat yaxshiliklari uchun", "For the good of this world and the next", "Для блага в этом мире и в будущем"),
+    ("Ilm va muvaffaqiyat uchun", "For knowledge and success", "Для знаний и успеха"),
+    ("O'z orzularing uchun shaxsiy duo", "A personal dua for your dreams", "Личное дуа о ваших мечтах"),
+    ("Buni o‘zbek tilida, chin qalbingdan aytishing mumkin:", "You can say it in your own language, from the heart:", "Ты можешь сказать это на своём языке, от всего сердца:"),
+    ("«Robbim, Sen menga tushiradigan har qanday yaxshilikka muhtojman».", "“My Lord, I am in need of whatever good You send down to me.”", "«Господи, я нуждаюсь в любом благе, которое Ты ниспошлёшь мне»."),
+    ("«Robbim, ko‘ksimni keng qil va ishimni oson qil».", "“My Lord, expand my chest and make my task easy for me.”", "«Господи, расширь мне грудь и облегчи мне моё дело»."),
+    ("«Robbimiz, bizga dunyoda ham yaxshilik, oxiratda ham yaxshilik ato et va bizni do‘zax azobidan saqla».", "“Our Lord, give us good in this world and good in the next, and protect us from the punishment of the Fire.”", "«Господь наш! Даруй нам добро в этом мире и добро в будущем и защити нас от мучений Огня»."),
+    ("«Robbim, ilmimni ziyoda qil».", "“My Lord, increase me in knowledge.”", "«Господи, приумножи мои знания»."),
+    ("Qasas surasi, 24-oyat", "Surah Al-Qasas, verse 24", "Сура аль-Касас, аят 24"),
+    ("Toha surasi, 25–26-oyatlar", "Surah Ta-Ha, verses 25–26", "Сура Та Ха, аяты 25–26"),
+    ("Toha surasi, 114-oyat", "Surah Ta-Ha, verse 114", "Сура Та Ха, аят 114"),
+]
+for _uz, _en, _ru in _DUAS2:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
