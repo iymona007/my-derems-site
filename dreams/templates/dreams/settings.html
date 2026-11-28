@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% t "Sozlamalar" %}{% endblock %}
+{% block content %}
+<div class="form-box wide">
+    <h2>⚙️ {% t "Sozlamalar" %}</h2>
+    <form method="post" id="settingsForm" data-theme-url="{% url 'set_theme' 'THEME' %}" data-lang-url="{% url 'set_language' 'LANG' %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="field">
+            <label for="{{ form.language.id_for_label }}">🌐 {% t "Til" %}</label>
+            {% tselect form.language %}{{ form.language.errors }}
+        </div>
+
+        <div class="field">
+            <label>🎨 {% t "Rang" %}</label>
+            <div class="swatches" id="themeSwatches">
+                {% for value, label in form.theme.field.choices %}
+                    <label class="swatch" data-v="{{ value }}" title="{% t label %}">
+                        <input type="radio" name="{{ form.theme.html_name }}" value="{{ value }}"{% if form.theme.value == value %} checked{% endif %}>
+                        <span class="dot"></span>
+                        <em>{% t label %}</em>
+                    </label>
+                {% endfor %}
+            </div>
+            <span class="small">{% t "Rangni tanlang — butun sahifa shu rangga o'zgaradi." %}</span>
+            {{ form.theme.errors }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.default_visibility.id_for_label }}">👁️ {% t "Yangi orzular kimga ko'rinadi (standart)" %}</label>
+            {% tselect form.default_visibility %}{{ form.default_visibility.errors }}
+        </div>
+        <label class="check">{{ form.default_bismillah }} <span>🕌 {% t "Yangi orzularni Bismillah bilan boshlash (standart)" %}</span></label>
+
+        <p>
+            <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+            <a href="{% url 'profile_edit' %}" class="btn btn-ghost">{% t "Profilni tahrirlash" %}</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

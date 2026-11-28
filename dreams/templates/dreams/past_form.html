@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% t "Yangi xotira" %}{% endblock %}
+{% block content %}
+<div class="form-box wide">
+    <h2>🕰️ {% t "Yangi xotira" %}</h2>
+    <form method="post" enctype="multipart/form-data" id="pastForm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="field">
+            <label>{% t "Qaysi davr haqida?" %}</label>
+            <div class="radios">
+                {% for radio in form.kind %}
+                    <label class="radio">{{ radio.tag }} <span>{% t radio.choice_label %}</span></label>
+                {% endfor %}
+            </div>
+            <span class="small">{% t "Bir yil ichida nima bo'lgani yoki aniq bir sanani tanlang." %}</span>
+        </div>
+
+        <div class="field" data-kind="date">
+            <label for="{{ form.date.id_for_label }}">📅 {% t "Sana" %}</label>
+            {{ form.date }}{{ form.date.errors }}
+        </div>
+        <div class="field" data-kind="year">
+            <label for="{{ form.year.id_for_label }}">🗓️ {% t "Yil" %}</label>
+            {{ form.year }}{{ form.year.errors }}
+        </div>
+
+        <div class="field">
+            <label for="{{ form.title.id_for_label }}">{% t "Sarlavha" %}</label>
+            {{ form.title }}{{ form.title.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.text.id_for_label }}">{% t "Matn" %}</label>
+            {{ form.text }}{{ form.text.errors }}
+        </div>
+        <div class="field">
+            <label for="{{ form.images.id_for_label }}">{% t "Rasmlar" %} <span class="small">({% t "10 tagacha, har biri 5 MB gacha" %})</span></label>
+            {{ form.images }}{{ form.images.errors }}
+            <div class="thumbs" id="preview"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+        <a href="{% url 'past_list' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% t "O'tmish" %}{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>🕰️ {% t "O'tmish" %}</h1>
+    <p class="hint">{% t "Xotiralaringizni saqlang: aniq bir kun yoki butun bir yil." %}</p>
+    <a href="{% url 'past_add' %}" class="btn btn-primary">+ {% t "Yangi xotira" %}</a>
+</section>
+
+<div class="timeline">
+{% for e in entries %}
+    <article class="form-box wide memory">
+        <div class="memory-head">
+            <span class="badge">{% if e.kind == 'year' %}🗓️ {{ e.year }}{% else %}📅 {{ e.date|date:"d.m.Y" }}{% endif %}</span>
+            <form method="post" action="{% url 'past_delete' e.pk %}" class="inline-form" data-confirm="{% t "O'chirilsinmi?" %}">
+                {% csrf_token %}<button type="submit" class="link-button" title="{% t "O'chirish" %}">🗑</button>
+            </form>
+        </div>
+        {% if e.title %}<h3>{{ e.title }}</h3>{% endif %}
+        {% if e.text %}<p class="detail-text">{{ e.text|linebreaksbr }}</p>{% endif %}
+        {% if e.images.all %}
+            <div class="mosaic">
+                {% for img in e.images.all %}<img src="{{ img.image.url }}" alt="{{ e.title }}" loading="lazy">{% endfor %}
+            </div>
+        {% endif %}
+    </article>
+{% empty %}
+    <p class="empty">{% t "Hali xotira yo'q." %} <a class="more" href="{% url 'past_add' %}">{% t "Birinchisini qo'shing" %} →</a></p>
+{% endfor %}
+</div>
+{% include 'dreams/_pagination.html' with pg=entries %}
+{% endblock %}

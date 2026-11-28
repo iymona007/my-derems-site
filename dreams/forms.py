@@ -1,10 +1,16 @@
+import datetime
+
 from django import forms
 
-from .models import Dream, Profile
+from .choices import PAST_KINDS
+from .models import Dream, Dua, Profile
 
 MAX_IMAGES = 10
+MAX_ALBUM_IMAGES = 20
 MAX_IMAGE_MB = 5
 MAX_AVATAR_MB = 3
+
+DATE_WIDGET = lambda: forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')  # noqa: E731
 
 
 class MultipleFileInput(forms.FileInput):
@@ -30,29 +36,38 @@ class MultipleImageField(forms.ImageField):
         return files
 
 
+def check_sizes(files, limit_count, existing=0):
+    for f in files:
+        if f.size > MAX_IMAGE_MB * 1024 * 1024:
+            raise forms.ValidationError(f"“{f.name}” hajmi {MAX_IMAGE_MB} MB dan oshmasligi kerak.")
+    if existing + len(files) > limit_count:
+        raise forms.ValidationError(f"Ko'pi bilan {limit_count} ta rasm yuklash mumkin.")
+    return files
+
+
 class DreamForm(forms.ModelForm):
     images = MultipleImageField(label='Rasmlar', required=False)
 
     class Meta:
         model = Dream
-        fields = ['title', 'description', 'category', 'stage', 'mood', 'visibility']
+        fields = ['title', 'description', 'category', 'custom_category', 'stage', 'mood',
+                  'visibility', 'dream_date', 'bismillah']
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'Orzuingiz nima haqida?', 'maxlength': 120}),
-            'description': forms.Textarea(attrs={'rows': 7, 'placeholder': 'Orzuingizni batafsil yozing...'}),
+            'description': forms.Textarea(attrs={'rows': 8, 'placeholder': 'Orzuingizni batafsil yozing...'}),
+            'custom_category': forms.TextInput(attrs={'placeholder': "Masalan: Haj, Kitob, Mashina...", 'maxlength': 40}),
+            'dream_date': DATE_WIDGET(),
         }
 
     def __init__(self, *args, existing_count=0, **kwargs):
         super().__init__(*args, **kwargs)
         self.existing_count = existing_count
 
+    def clean_custom_category(self):
+        return ' '.join(self.cleaned_data.get('custom_category', '').split())[:40]
+
     def clean_images(self):
-        files = self.cleaned_data.get('images') or []
-        for f in files:
-            if f.size > MAX_IMAGE_MB * 1024 * 1024:
-                raise forms.ValidationError(f"“{f.name}” hajmi {MAX_IMAGE_MB} MB dan oshmasligi kerak.")
-        if self.existing_count + len(files) > MAX_IMAGES:
-            raise forms.ValidationError(f"Bitta orzuga ko'pi bilan {MAX_IMAGES} ta rasm yuklash mumkin.")
-        return files
+        return check_sizes(self.cleaned_data.get('images') or [], MAX_IMAGES, self.existing_count)
 
 
 class ProfileForm(forms.ModelForm):
@@ -69,3 +84,65 @@ class ProfileForm(forms.ModelForm):
         if avatar and hasattr(avatar, 'content_type') and avatar.size > MAX_AVATAR_MB * 1024 * 1024:
             raise forms.ValidationError(f"Rasm hajmi {MAX_AVATAR_MB} MB dan oshmasligi kerak.")
         return avatar
+
+
+class SettingsForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['language', 'theme', 'default_visibility', 'default_bismillah']
+
+
+class DuaForm(forms.ModelForm):
+    class Meta:
+        model = Dua
+        fields = ['title', 'arabic', 'reading', 'meaning']
+        widgets = {
+            'title': forms.TextInput(attrs={'placeholder': 'Duo nomi (ixtiyoriy)', 'maxlength': 120}),
+            'arabic': forms.Textarea(attrs={'rows': 2, 'dir': 'rtl', 'placeholder': 'Arabcha matn (ixtiyoriy)'}),
+            'reading': forms.Textarea(attrs={'rows': 2, 'placeholder': "O'qilishi (ixtiyoriy)"}),
+            'meaning': forms.Textarea(attrs={'rows': 3, 'placeholder': "Ma'nosi yoki duo matni"}),
+        }
+
+    def clean(self):
+        data = super().clean()
+        if not (data.get('arabic') or data.get('meaning') or data.get('reading')):
+            raise forms.ValidationError("Duo matnini yozing.")
+        return data
+
+
+class PastForm(forms.Form):
+    kind = forms.ChoiceField(choices=PAST_KINDS, widget=forms.RadioSelect, initial='date')
+    date = forms.DateField(required=False, widget=DATE_WIDGET())
+    year = forms.IntegerField(required=False, min_value=1900, max_value=2100,
+                              widget=forms.NumberInput(attrs={'placeholder': '2025'}))
+    title = forms.CharField(required=False, max_length=120,
+                            widget=forms.TextInput(attrs={'placeholder': 'Sarlavha (ixtiyoriy)'}))
+    text = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 6, 'placeholder': 'Nima bo\'lgan edi? Yozing...'}))
+    images = MultipleImageField(required=False)
+
+    def clean_images(self):
+        return check_sizes(self.cleaned_data.get('images') or [], MAX_IMAGES)
+
+    def clean(self):
+        data = super().clean()
+        kind = data.get('kind')
+        if kind == 'date' and not data.get('date'):
+            self.add_error('date', "Sanani tanlang.")
+        if kind == 'year' and not data.get('year'):
+            self.add_error('year', "Yilni kiriting.")
+        if not self.errors and not (data.get('title') or data.get('text') or data.get('images')):
+            raise forms.ValidationError("Matn yozing yoki kamida bitta rasm qo'shing.")
+        return data
+
+
+class UploadForm(forms.Form):
+    images = MultipleImageField(required=False)
+    caption = forms.CharField(required=False, max_length=200,
+                              widget=forms.TextInput(attrs={'placeholder': 'Umumiy tavsif (ixtiyoriy)'}))
+    date = forms.DateField(required=False, widget=DATE_WIDGET())
+
+    def clean_images(self):
+        files = check_sizes(self.cleaned_data.get('images') or [], MAX_ALBUM_IMAGES)
+        if not files:
+            raise forms.ValidationError("Kamida bitta rasm tanlang.")
+        return files

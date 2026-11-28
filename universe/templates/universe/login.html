@@ -1,27 +1,31 @@
 
-{% load static %}
+{% load static dreams_tags %}
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dreams | Kirish</title>
+    <title>Dreams | {% t "Kirish" %}</title>
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
 <body>
 
 <div class="auth-page">
     <div class="auth-card">
+
+        <div class="auth-langs" style="display:flex;gap:6px;justify-content:center;margin-bottom:14px">
+            {% for code, label in LANGS %}<a href="{% url 'set_language' code %}?next={{ request.get_full_path|urlencode }}" title="{{ label }}" style="padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);font-size:.8rem;text-decoration:none;color:inherit;{% if code == lang %}font-weight:700;background:rgba(255,255,255,.18){% endif %}">{{ code|upper }}</a>{% endfor %}
+        </div>
         <div class="logo">✦ DREAMS</div>
 
         <div class="auth-icon">🌙</div>
 
-        <h1>Orzular olamiga qayting</h1>
-        <p class="subtitle">Orzularingiz sizni kutmoqda.</p>
+        <h1>{% t "Orzular olamiga qayting" %}</h1>
+        <p class="subtitle">{% t "Orzularingiz sizni kutmoqda." %}</p>
 
         {% if form.errors %}
             <div class="error">
-                Username yoki parol noto‘g‘ri.
+                {% t "Username yoki parol noto'g'ri." %}
             </div>
         {% endif %}
 
@@ -29,16 +33,16 @@
             {% csrf_token %}
 
             <div class="field">
-                <label>Foydalanuvchi nomi</label>
+                <label>{% t "Foydalanuvchi nomi" %}</label>
                 <input type="text" name="username"
-                       placeholder="Username kiriting"
+                       placeholder="{% t "Username kiriting" %}"
                        autocomplete="username" required>
             </div>
 
             <div class="field">
-                <label>Parol</label>
+                <label>{% t "Parol" %}</label>
                 <input type="password" name="password"
-                       placeholder="Parolingizni kiriting"
+                       placeholder="{% t "Parolingizni kiriting" %}"
                        autocomplete="current-password" required>
             </div>
 
@@ -46,12 +50,12 @@
                 <input type="hidden" name="next" value="{{ next }}">
             {% endif %}
 
-            <button type="submit">Kirish →</button>
+            <button type="submit">{% t "Kirish" %} →</button>
         </form>
 
         <div class="auth-footer">
-            Hisobingiz yo‘qmi?
-            <a href="{% url 'register' %}">Ro‘yxatdan o‘tish</a>
+            {% t "Hisobingiz yo'qmi?" %}
+            <a href="{% url 'register' %}">{% t "Ro'yxatdan o'tish" %}</a>
         </div>
     </div>
 </div>

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% t "Albom" %}{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>🖼️ {% t "Albom" %}</h1>
+    <p class="hint">{% t "Xohlagancha rasm qo'ying. Har bir rasmga tavsif va sana yozishingiz mumkin." %}</p>
+</section>
+
+<details class="form-box wide dua-add" {% if form.errors %}open{% endif %}>
+    <summary>➕ {% t "Rasm qo'shish" %}</summary>
+    <form method="post" action="{% url 'album_upload' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field">
+            <label for="{{ form.images.id_for_label }}">{% t "Rasmlar" %} <span class="small">({% t "20 tagacha, har biri 5 MB gacha" %})</span></label>
+            {{ form.images }}{{ form.images.errors }}
+        </div>
+        <div class="row">
+            <div class="field">
+                <label for="{{ form.caption.id_for_label }}">{% t "Umumiy tavsif (ixtiyoriy)" %}</label>
+                {{ form.caption }}
+            </div>
+            <div class="field">
+                <label for="{{ form.date.id_for_label }}">📅 {% t "Umumiy sana" %}</label>
+                {{ form.date }}
+            </div>
+        </div>
+        <div class="album-rows" id="albumRows" data-ph-caption="{% t "Bu rasm uchun tavsif (ixtiyoriy)" %}"></div>
+        <button type="submit" class="btn btn-primary btn-sm">{% t "Yuklash" %}</button>
+    </form>
+</details>
+
+{% if photos %}
+<div class="masonry">
+    {% for p in photos %}
+    <figure class="tile">
+        <img src="{{ p.image.url }}" alt="{{ p.caption }}" loading="lazy">
+        <figcaption>
+            {% if p.caption %}<p>{{ p.caption }}</p>{% endif %}
+            <span class="tile-date">📅 {{ p.date|date:"d.m.Y" }}</span>
+            <details class="tile-edit">
+                <summary>✏️</summary>
+                <form method="post" action="{% url 'photo_edit' p.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <input type="text" name="caption" value="{{ p.caption }}" maxlength="200" placeholder="{% t "Tavsif" %}">
+                    <input type="date" name="date" value="{{ p.date|date:'Y-m-d' }}">
+                    <button type="submit" class="btn btn-primary btn-sm">{% t "Saqlash" %}</button>
+                </form>
+                <form method="post" action="{% url 'photo_delete' p.pk %}" data-confirm="{% t "O'chirilsinmi?" %}">
+                    {% csrf_token %}
+                    <button type="submit" class="link-button">🗑 {% t "O'chirish" %}</button>
+                </form>
+            </details>
+        </figcaption>
+    </figure>
+    {% endfor %}
+</div>
+{% include 'dreams/_pagination.html' with pg=photos %}
+{% else %}
+    <p class="empty">{% t "Albom hali bo'sh." %}</p>
+{% endif %}
+{% endblock %}

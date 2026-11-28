@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load universe_tags %}
+{% load universe_tags dreams_tags %}
 {% block title %}@{{ profile_user.username }}{% endblock %}
 {% block content %}
 <section class="profile-head">
@@ -12,11 +12,11 @@
         <h2>{{ profile_user.profile.name|default:profile_user.username }}</h2>
         <p class="hint">@{{ profile_user.username }}</p>
         {% if profile_user.profile.bio %}<p>{{ profile_user.profile.bio }}</p>{% endif %}
-        <p class="hint">Orzular: <b>{{ total }}</b> · Amalga oshgan: <b>{{ achieved }}</b></p>
+        <p class="hint">{% t "Orzular" %}: <b>{{ total }}</b> · {% t "Amalga oshgan" %}: <b>{{ achieved }}</b></p>
         {% level_badge profile_user %}
         {% if user == profile_user %}
-            <a href="{% url 'dream_create' %}" class="btn btn-primary btn-sm">+ Orzu qo'shish</a>
-            <a href="{% url 'profile_edit' %}" class="btn btn-ghost btn-sm">Profilni tahrirlash</a>
+            <a href="{% url 'dream_create' %}" class="btn btn-primary btn-sm">+ {% t "Orzu qo'shish" %}</a>
+            <a href="{% url 'profile_edit' %}" class="btn btn-ghost btn-sm">{% t "Profilni tahrirlash" %}</a>
         {% endif %}
     </div>
 </section>
@@ -27,8 +27,8 @@
             {% include 'dreams/_card.html' %}
         {% endfor %}
     </div>
-    {% include 'dreams/_pagination.html' %}
+    {% include 'dreams/_pagination.html' with pg=dreams %}
 {% else %}
-    <p class="empty">Hali orzu joylanmagan.</p>
+    <p class="empty">{% t "Hali orzu joylanmagan." %}</p>
 {% endif %}
 {% endblock %}

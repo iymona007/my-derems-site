@@ -1,27 +1,31 @@
 
-{% load static %}
+{% load static dreams_tags %}
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dreams | Ro‘yxatdan o‘tish</title>
+    <title>Dreams | {% t "Ro'yxatdan o'tish" %}</title>
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
 <body>
 
 <div class="auth-page">
     <div class="auth-card">
+
+        <div class="auth-langs" style="display:flex;gap:6px;justify-content:center;margin-bottom:14px">
+            {% for code, label in LANGS %}<a href="{% url 'set_language' code %}?next={{ request.get_full_path|urlencode }}" title="{{ label }}" style="padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);font-size:.8rem;text-decoration:none;color:inherit;{% if code == lang %}font-weight:700;background:rgba(255,255,255,.18){% endif %}">{{ code|upper }}</a>{% endfor %}
+        </div>
         <div class="logo">✦ DREAMS</div>
 
         <div class="auth-icon">✨</div>
 
-        <h1>Yangi orzular boshlanadi</h1>
-        <p class="subtitle">O‘z orzular olamingizni yarating.</p>
+        <h1>{% t "Yangi orzular boshlanadi" %}</h1>
+        <p class="subtitle">{% t "O'z orzular olamingizni yarating." %}</p>
 
         {% if form.errors %}
             <div class="error">
-                Ma'lumotlarni tekshiring. Parollar mosligini ham tekshiring.
+                {% t "Ma'lumotlarni tekshiring. Parollar mosligini ham tekshiring." %}
                 {{ form.errors }}
             </div>
         {% endif %}
@@ -30,30 +34,30 @@
             {% csrf_token %}
 
             <div class="field">
-                <label>Foydalanuvchi nomi</label>
+                <label>{% t "Foydalanuvchi nomi" %}</label>
                 <input type="text" name="username"
                        value="{{ form.username.value|default:'' }}"
-                       placeholder="Username yarating" required>
+                       placeholder="{% t "Username yarating" %}" required>
             </div>
 
             <div class="field">
-                <label>Parol</label>
+                <label>{% t "Parol" %}</label>
                 <input type="password" name="password1"
-                       placeholder="Parol yarating" required>
+                       placeholder="{% t "Parol yarating" %}" required>
             </div>
 
             <div class="field">
-                <label>Parolni tasdiqlash</label>
+                <label>{% t "Parolni tasdiqlash" %}</label>
                 <input type="password" name="password2"
-                       placeholder="Parolni qayta kiriting" required>
+                       placeholder="{% t "Parolni qayta kiriting" %}" required>
             </div>
 
-            <button type="submit">Hisob yaratish →</button>
+            <button type="submit">{% t "Hisob yaratish" %} →</button>
         </form>
 
         <div class="auth-footer">
-            Hisobingiz bormi?
-            <a href="{% url 'login' %}">Kirish</a>
+            {% t "Hisobingiz bormi?" %}
+            <a href="{% url 'login' %}">{% t "Kirish" %}</a>
         </div>
     </div>
 </div>

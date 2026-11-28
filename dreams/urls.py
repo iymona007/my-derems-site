@@ -11,7 +11,26 @@ urlpatterns = [
     path('dreams/<int:pk>/like/', views.dream_like, name='dream_like'),
     path('dreams/<int:pk>/comment/', views.comment_add, name='comment_add'),
     path('comments/<int:pk>/delete/', views.comment_delete, name='comment_delete'),
+
+    path('habits/', views.habits_page, name='habits'),
+    path('habits/<int:pk>/mark/', views.habit_mark, name='habit_mark'),
+
     path('duolar/', views.duolar, name='duolar'),
+    path('duolar/add/', views.dua_add, name='dua_add'),
+    path('duolar/<int:pk>/delete/', views.dua_delete, name='dua_delete'),
+
+    path('past/', views.past_list, name='past_list'),
+    path('past/new/', views.past_add, name='past_add'),
+    path('past/<int:pk>/delete/', views.past_delete, name='past_delete'),
+
+    path('album/', views.album, name='album'),
+    path('album/upload/', views.album_upload, name='album_upload'),
+    path('album/<int:pk>/edit/', views.photo_edit, name='photo_edit'),
+    path('album/<int:pk>/delete/', views.photo_delete, name='photo_delete'),
+
+    path('settings/', views.settings_page, name='settings'),
+    path('lang/<str:code>/', views.set_language, name='set_language'),
+    path('theme/<str:code>/', views.set_theme, name='set_theme'),
     path('profile/edit/', views.profile_edit, name='profile_edit'),
     path('u/<str:username>/', views.profile, name='profile'),
 ]

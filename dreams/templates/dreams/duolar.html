@@ -1,21 +1,61 @@
 {% extends 'base.html' %}
-{% block title %}Duolar{% endblock %}
+{% load dreams_tags %}
+{% block title %}{% t "Duolar" %}{% endblock %}
 {% block content %}
 <section class="hero">
-    <h1>🤲 Orzulaga yetish uchun duolar</h1>
-    <p class="hint">Harakat bilan birga duo ham orzu sari yo'lni yoritadi.</p>
+    <h1>🤲 {% t "Orzulaga yetish uchun duolar" %}</h1>
+    <p class="hint">{% t "Harakat bilan birga duo ham orzu sari yo'lni yoritadi." %}</p>
 </section>
+
+{% if user.is_authenticated %}
+<details class="form-box wide dua-add" {% if form.errors %}open{% endif %}>
+    <summary>➕ {% t "Duo qo'shish" %} <span class="small">({% t "o'zingiz bilgan duoni yozing" %})</span></summary>
+    <form method="post" action="{% url 'dua_add' %}">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field">{{ form.title }}{{ form.title.errors }}</div>
+        <div class="field">{{ form.arabic }}{{ form.arabic.errors }}</div>
+        <div class="field">{{ form.reading }}{{ form.reading.errors }}</div>
+        <div class="field">{{ form.meaning }}{{ form.meaning.errors }}</div>
+        <button type="submit" class="btn btn-primary btn-sm">{% t "Saqlash" %}</button>
+    </form>
+</details>
+{% else %}
+<p class="hint center"><a class="more" href="{% url 'login' %}?next={{ request.path }}">{% t "Kiring" %}</a>, {% t "duo qo'shish uchun." %}</p>
+{% endif %}
 
 <div class="duas">
     {% for d in duas %}
         <article class="form-box wide dua">
-            <h3>{{ forloop.counter }}. {{ d.title }}</h3>
-            {% if d.source %}<span class="badge">{{ d.source }}</span>{% endif %}
-            {% if d.intro %}<p class="hint">{{ d.intro }}</p>{% endif %}
+            <h3>{{ forloop.counter }}. {% t d.title %}</h3>
+            {% if d.source %}<span class="badge">{% t d.source %}</span>{% endif %}
+            {% if d.intro %}<p class="hint">{% t d.intro %}</p>{% endif %}
             {% if d.arabic %}<p class="dua-ar" dir="rtl" lang="ar">{{ d.arabic }}</p>{% endif %}
-            {% if d.reading %}<p><b>O'qilishi:</b> {{ d.reading }}</p>{% endif %}
-            <p class="{% if d.reading %}dua-meaning{% else %}dua-own{% endif %}">{% if d.reading %}<b>Ma'nosi:</b> {% endif %}{{ d.meaning }}</p>
+            {% if d.reading %}<p><b>{% t "O'qilishi:" %}</b> {{ d.reading }}</p>{% endif %}
+            <p class="{% if d.reading %}dua-meaning{% else %}dua-own{% endif %}">{% if d.reading %}<b>{% t "Ma'nosi:" %}</b> {% endif %}{% t d.meaning %}</p>
         </article>
     {% endfor %}
 </div>
+
+{% if user_duas %}
+<h2 class="section-title">👥 {% t "Foydalanuvchilar qo'shgan duolar" %}</h2>
+<div class="duas">
+    {% for d in user_duas %}
+        <article class="form-box wide dua">
+            <h3>{% if d.title %}{{ d.title }}{% else %}{% t "Duo" %}{% endif %}</h3>
+            {% if d.arabic %}<p class="dua-ar" dir="rtl" lang="ar">{{ d.arabic|linebreaksbr }}</p>{% endif %}
+            {% if d.reading %}<p><b>{% t "O'qilishi:" %}</b> {{ d.reading|linebreaksbr }}</p>{% endif %}
+            {% if d.meaning %}<p class="dua-own">{{ d.meaning|linebreaksbr }}</p>{% endif %}
+            <p class="hint small">
+                <a href="{% url 'profile' d.user.username %}">@{{ d.user.username }}</a> · {{ d.created_at|date:"d.m.Y" }}
+                {% if user == d.user or user.is_staff %}
+                    <form method="post" action="{% url 'dua_delete' d.pk %}" class="inline-form" data-confirm="{% t "O'chirilsinmi?" %}">
+                        {% csrf_token %}<button type="submit" class="link-button">🗑 {% t "O'chirish" %}</button>
+                    </form>
+                {% endif %}
+            </p>
+        </article>
+    {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

@@ -1,23 +1,42 @@
+import datetime
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
-from django.http import Http404
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404, JsonResponse
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from universe.services import XP_ACHIEVED, XP_NEW_DREAM, award, today_mission
 
-from django.utils import timezone
-
-from .duas import DUAS
-from .quotes import QUOTES
 from .choices import CATEGORIES, MOODS, STAGES
-from .forms import DreamForm, ProfileForm
-from .models import Comment, Dream, DreamImage, Profile
+from .duas import DUAS
+from .forms import DreamForm, DuaForm, PastForm, ProfileForm, SettingsForm, UploadForm
+from .i18n import VALID_LANGS, VALID_THEMES, get_prefs, render, tr
+from .models import Comment, Dream, DreamImage, Dua, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
+from .quotes import QUOTES
+
+logger = logging.getLogger(__name__)
 
 PER_PAGE = 9
+MAX_HABITS = 30
+
+BISMILLAH_AR = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+BISMILLAH_READING = "Bismillahir rohmanir rohiym."
+BISMILLAH_MEANING = "Mehribon va rahmli Alloh nomi bilan."
+
+
+def T(request, text):
+    """View ichidagi xabarlarni tanlangan tilga o'giradi."""
+    return tr(text, get_prefs(request)['lang'])
 
 
 def dream_queryset():
@@ -32,8 +51,8 @@ def dream_queryset():
     )
 
 
-def paginate(request, queryset):
-    page = Paginator(queryset, PER_PAGE).get_page(request.GET.get('page'))
+def paginate(request, queryset, per_page=PER_PAGE):
+    page = Paginator(queryset, per_page).get_page(request.GET.get('page'))
     params = request.GET.copy()
     params.pop('page', None)
     return page, params.urlencode()
@@ -50,6 +69,85 @@ def save_images(dream, files):
 
 def int_list(values):
     return [int(v) for v in values if str(v).isdigit()]
+
+
+def habit_rows_for(request, dream):
+    """Forma uchun odat qatorlari: POST bo'lsa kiritilganlari, aks holda bazadagilari."""
+    if request.method == 'POST':
+        ids = request.POST.getlist('habit_id')
+        titles = request.POST.getlist('habit_title')
+        rows = [{'id': i, 'title': t} for i, t in zip(ids, titles)]
+    elif dream is not None:
+        rows = [{'id': h.pk, 'title': h.title} for h in dream.habits.all()]
+    else:
+        rows = []
+    return rows or [{'id': '', 'title': ''}]
+
+
+def save_habits(dream, post):
+    """Formadagi odatlarni saqlaydi: yangi qo'shadi, o'zgarganini yangilaydi, olib tashlanganini o'chiradi."""
+    rows = []
+    for hid, title in zip(post.getlist('habit_id'), post.getlist('habit_title')):
+        title = ' '.join(title.split())[:120]
+        if title:
+            rows.append((hid.strip(), title))
+    existing = {str(h.pk): h for h in dream.habits.all()}
+    keep = set()
+    for pos, (hid, title) in enumerate(rows[:MAX_HABITS]):
+        habit = existing.get(hid)
+        if habit:
+            keep.add(str(habit.pk))
+            if habit.title != title or habit.position != pos:
+                habit.title, habit.position = title, pos
+                habit.save(update_fields=['title', 'position'])
+        else:
+            Habit.objects.create(dream=dream, title=title, position=pos)
+    for pk, habit in existing.items():
+        if pk not in keep:
+            habit.delete()
+
+
+def dua_text(request, arabic, reading, meaning):
+    parts = []
+    if arabic:
+        parts.append(arabic)
+    if reading:
+        parts.append(T(request, "O'qilishi:") + ' ' + reading)
+    if meaning:
+        parts.append((T(request, "Ma'nosi:") + ' ' if reading else '') + meaning)
+    return '\n'.join(parts)
+
+
+def picker_duas(request):
+    """Orzu formasidagi "Duolar" tugmasi uchun barcha duolar."""
+    items = [{
+        'title': T(request, 'Bismillah'),
+        'arabic': BISMILLAH_AR,
+        'text': dua_text(request, BISMILLAH_AR, BISMILLAH_READING, T(request, BISMILLAH_MEANING)),
+    }]
+    for d in DUAS:
+        items.append({
+            'title': T(request, d['title']),
+            'arabic': d.get('arabic', ''),
+            'text': dua_text(request, d.get('arabic', ''), T(request, d.get('reading', '')) if d.get('reading') else '',
+                             T(request, d.get('meaning', ''))),
+        })
+    for d in Dua.objects.all()[:200]:
+        items.append({
+            'title': d.title or T(request, 'Duo'),
+            'arabic': d.arabic,
+            'text': dua_text(request, d.arabic, d.reading, d.meaning),
+        })
+    return items
+
+
+def custom_chips():
+    seen = {}
+    names = (Dream.objects.filter(visibility='public').exclude(custom_category='')
+             .values_list('custom_category', flat=True).distinct())
+    for name in names:
+        seen.setdefault(name.lower(), name)
+    return sorted(seen.values(), key=str.lower)[:30]
 
 
 def home_extras():
@@ -80,7 +178,12 @@ def feed(request):
     if q:
         qs = qs.filter(
             Q(title__icontains=q) | Q(description__icontains=q) | Q(user__username__icontains=q)
+            | Q(custom_category__icontains=q)
         )
+
+    custom = ' '.join(request.GET.get('custom', '').split())[:40]
+    if custom:
+        qs = qs.filter(custom_category__iexact=custom)
 
     selected = {}
     for field, choices in (('category', CATEGORIES), ('stage', STAGES), ('mood', MOODS)):
@@ -92,17 +195,19 @@ def feed(request):
         selected[field] = value
 
     dreams, qs_str = paginate(request, qs)
-    extra = {}
-    if not (q or selected['category'] or selected['stage'] or selected['mood']) and dreams.number == 1:
-        extra = home_extras()
+    filtered = bool(q or custom or selected['category'] or selected['stage'] or selected['mood'])
+    extra = home_extras() if (not filtered and dreams.number == 1) else {}
     return render(request, 'dreams/feed.html', {
         **extra,
         'dreams': dreams,
         'qs_str': qs_str,
         'q': q,
+        'custom': custom,
+        'filtered': filtered,
         'categories': CATEGORIES,
         'stages': STAGES,
         'moods': MOODS,
+        'custom_chips': custom_chips(),
         'category': selected['category'],
         'stage': selected['stage'],
         'mood': selected['mood'],
@@ -126,7 +231,13 @@ def dream_detail(request, pk):
 
 @login_required
 def dream_create(request):
-    form = DreamForm(request.POST or None, request.FILES or None)
+    prefs, _ = Profile.objects.get_or_create(user=request.user)
+    initial = {
+        'dream_date': timezone.localdate(),
+        'visibility': prefs.default_visibility,
+        'bismillah': prefs.default_bismillah,
+    }
+    form = DreamForm(request.POST or None, request.FILES or None, initial=initial)
     if request.method == 'POST' and form.is_valid():
         dream = form.save(commit=False)
         dream.user = request.user
@@ -136,10 +247,14 @@ def dream_create(request):
             gained += XP_ACHIEVED
         dream.save()
         save_images(dream, form.cleaned_data['images'])
+        save_habits(dream, request.POST)
         award(request.user, gained)
-        messages.success(request, f"Orzu joylandi! +{gained} XP ✨")
+        messages.success(request, T(request, "Orzu joylandi!") + f" +{gained} XP ✨")
         return redirect('dream_detail', pk=dream.pk)
-    return render(request, 'dreams/dream_form.html', {'form': form, 'dream': None})
+    return render(request, 'dreams/dream_form.html', {
+        'form': form, 'dream': None, 'duas_data': picker_duas(request),
+        'habit_rows': habit_rows_for(request, None),
+    })
 
 
 @login_required
@@ -161,14 +276,18 @@ def dream_edit(request, pk):
             img.image.delete(save=False)
             img.delete()
         save_images(dream, form.cleaned_data['images'])
+        save_habits(dream, request.POST)
 
         if gained:
             award(request.user, gained)
-            messages.success(request, f"Tabriklaymiz, orzu amalga oshdi! +{gained} XP 🏆")
+            messages.success(request, T(request, "Tabriklaymiz, orzu amalga oshdi!") + f" +{gained} XP 🏆")
         else:
-            messages.success(request, "O'zgarishlar saqlandi.")
+            messages.success(request, T(request, "O'zgarishlar saqlandi."))
         return redirect('dream_detail', pk=dream.pk)
-    return render(request, 'dreams/dream_form.html', {'form': form, 'dream': dream})
+    return render(request, 'dreams/dream_form.html', {
+        'form': form, 'dream': dream, 'duas_data': picker_duas(request),
+        'habit_rows': habit_rows_for(request, dream),
+    })
 
 
 @login_required
@@ -178,7 +297,7 @@ def dream_delete(request, pk):
         for img in dream.images.all():
             img.image.delete(save=False)
         dream.delete()
-        messages.success(request, "Orzu o'chirildi.")
+        messages.success(request, T(request, "Orzu o'chirildi."))
         return redirect('profile', username=request.user.username)
     return render(request, 'dreams/dream_confirm_delete.html', {'dream': dream})
 
@@ -204,12 +323,12 @@ def comment_add(request, pk):
         raise Http404
     text = request.POST.get('text', '').strip()
     if not text:
-        messages.error(request, "Izoh bo'sh bo'lmasligi kerak.")
+        messages.error(request, T(request, "Izoh bo'sh bo'lmasligi kerak."))
     elif len(text) > 1000:
-        messages.error(request, "Izoh 1000 belgidan oshmasligi kerak.")
+        messages.error(request, T(request, "Izoh 1000 belgidan oshmasligi kerak."))
     else:
         Comment.objects.create(dream=dream, user=request.user, text=text)
-        messages.success(request, "Izoh qo'shildi.")
+        messages.success(request, T(request, "Izoh qo'shildi."))
     return redirect(f"{dream.get_absolute_url()}#comments")
 
 
@@ -221,11 +340,157 @@ def comment_delete(request, pk):
         raise Http404
     dream = comment.dream
     comment.delete()
-    messages.success(request, "Izoh o'chirildi.")
+    messages.success(request, T(request, "Izoh o'chirildi."))
     return redirect(f"{dream.get_absolute_url()}#comments")
 
 
-# ---------- Profil ----------
+# ---------- Duolar ----------
+
+def duolar_context(form=None):
+    return {
+        'duas': DUAS,
+        'user_duas': Dua.objects.select_related('user'),
+        'form': form or DuaForm(),
+    }
+
+
+def duolar(request):
+    return render(request, 'dreams/duolar.html', duolar_context())
+
+
+@login_required
+@require_POST
+def dua_add(request):
+    form = DuaForm(request.POST)
+    if form.is_valid():
+        dua = form.save(commit=False)
+        dua.user = request.user
+        dua.save()
+        messages.success(request, T(request, "Duo qo'shildi. Rahmat! 🤲"))
+        return redirect('duolar')
+    return render(request, 'dreams/duolar.html', duolar_context(form))
+
+
+@login_required
+@require_POST
+def dua_delete(request, pk):
+    dua = get_object_or_404(Dua, pk=pk)
+    if request.user.id != dua.user_id and not request.user.is_staff:
+        raise Http404
+    dua.delete()
+    messages.success(request, T(request, "Duo o'chirildi."))
+    return redirect('duolar')
+
+
+# ---------- O'tmish ----------
+
+@login_required
+def past_list(request):
+    qs = PastEntry.objects.filter(user=request.user).prefetch_related('images')
+    entries, qs_str = paginate(request, qs, per_page=10)
+    return render(request, 'dreams/past_list.html', {'entries': entries, 'qs_str': qs_str})
+
+
+@login_required
+def past_add(request):
+    today = timezone.localdate()
+    form = PastForm(request.POST or None, request.FILES or None,
+                    initial={'kind': 'date', 'date': today, 'year': today.year - 1})
+    if request.method == 'POST' and form.is_valid():
+        cd = form.cleaned_data
+        try:
+            with transaction.atomic():
+                entry = PastEntry(user=request.user, kind=cd['kind'], title=cd['title'], text=cd['text'])
+                if cd['kind'] == 'year':
+                    entry.year = cd['year']
+                else:
+                    entry.date = cd['date']
+                entry.save()
+                for f in cd['images']:
+                    PastImage.objects.create(entry=entry, image=f)
+        except Exception:  # rasm yoki bazaga yozishda xato bo'lsa, formada qolamiz
+            logger.exception('Xotirani saqlashda xato')
+            messages.error(request, T(request, "Xotira saqlanmadi. Qayta urinib ko'ring."))
+            return render(request, 'dreams/past_form.html', {'form': form})
+        messages.success(request, T(request, "Xotira saqlandi."))
+        return redirect('past_list')
+    return render(request, 'dreams/past_form.html', {'form': form})
+
+
+@login_required
+@require_POST
+def past_delete(request, pk):
+    entry = get_object_or_404(PastEntry, pk=pk, user=request.user)
+    for img in entry.images.all():
+        img.image.delete(save=False)
+    entry.delete()
+    messages.success(request, T(request, "Xotira o'chirildi."))
+    return redirect('past_list')
+
+
+# ---------- Albom ----------
+
+def render_album(request, form):
+    photos, qs_str = paginate(request, Photo.objects.filter(user=request.user), per_page=24)
+    return render(request, 'dreams/album.html', {
+        'photos': photos, 'qs_str': qs_str, 'form': form, 'today': timezone.localdate(),
+    })
+
+
+@login_required
+def album(request):
+    return render_album(request, UploadForm(initial={'date': timezone.localdate()}))
+
+
+@login_required
+@require_POST
+def album_upload(request):
+    form = UploadForm(request.POST, request.FILES)
+    if not form.is_valid():
+        return render_album(request, form)
+    cd = form.cleaned_data
+    common_date = cd['date'] or timezone.localdate()
+    captions = request.POST.getlist('captions')
+    dates = request.POST.getlist('dates')
+    for i, f in enumerate(cd['images']):
+        caption = (captions[i].strip() if i < len(captions) else '') or cd['caption']
+        try:
+            own_date = parse_date(dates[i]) if i < len(dates) and dates[i] else None
+        except ValueError:
+            own_date = None
+        Photo.objects.create(user=request.user, image=f, caption=caption[:200], date=own_date or common_date)
+    messages.success(request, T(request, "Rasmlar albomga qo'shildi."))
+    return redirect('album')
+
+
+@login_required
+@require_POST
+def photo_edit(request, pk):
+    photo = get_object_or_404(Photo, pk=pk, user=request.user)
+    photo.caption = request.POST.get('caption', '').strip()[:200]
+    try:
+        d = parse_date(request.POST.get('date', ''))
+    except ValueError:
+        d = None
+    if d:
+        photo.date = d
+    photo.save()
+    messages.success(request, T(request, "O'zgarishlar saqlandi."))
+    return redirect(request.POST.get('next') if url_has_allowed_host_and_scheme(
+        request.POST.get('next'), allowed_hosts={request.get_host()}) else 'album')
+
+
+@login_required
+@require_POST
+def photo_delete(request, pk):
+    photo = get_object_or_404(Photo, pk=pk, user=request.user)
+    photo.image.delete(save=False)
+    photo.delete()
+    messages.success(request, T(request, "Rasm o'chirildi."))
+    return redirect('album')
+
+
+# ---------- Profil va sozlamalar ----------
 
 def profile(request, username):
     profile_user = get_object_or_404(get_user_model(), username=username)
@@ -253,10 +518,125 @@ def profile_edit(request):
     form = ProfileForm(request.POST or None, request.FILES or None, instance=profile_obj)
     if request.method == 'POST' and form.is_valid():
         form.save()
-        messages.success(request, "Profil yangilandi.")
+        messages.success(request, T(request, "Profil yangilandi."))
         return redirect('profile', username=request.user.username)
     return render(request, 'dreams/profile_edit.html', {'form': form})
 
 
-def duolar(request):
-    return render(request, 'dreams/duolar.html', {'duas': DUAS})
+def set_lang_cookie(response, lang):
+    response.set_cookie('lang', lang, max_age=60 * 60 * 24 * 365, samesite='Lax')
+    return response
+
+
+def set_theme_cookie(response, theme):
+    response.set_cookie('theme', theme, max_age=60 * 60 * 24 * 365, samesite='Lax')
+    return response
+
+
+@login_required
+def settings_page(request):
+    profile_obj, _ = Profile.objects.get_or_create(user=request.user)
+    form = SettingsForm(request.POST or None, instance=profile_obj)
+    if request.method == 'POST' and form.is_valid():
+        saved = form.save()
+        request._site_prefs = {'lang': saved.language, 'theme': saved.theme}
+        messages.success(request, T(request, "Sozlamalar saqlandi."))
+        response = redirect('settings')
+        set_theme_cookie(response, saved.theme)
+        return set_lang_cookie(response, saved.language)
+    return render(request, 'dreams/settings.html', {'form': form})
+
+
+def set_language(request, code):
+    if code not in VALID_LANGS:
+        raise Http404
+    if request.user.is_authenticated:
+        Profile.objects.update_or_create(user=request.user, defaults={'language': code})
+    target = request.GET.get('next') or request.META.get('HTTP_REFERER') or '/'
+    if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        target = '/'
+    return set_lang_cookie(redirect(target), code)
+
+
+@require_POST
+def set_theme(request, code):
+    """Rang tanlanganda darhol saqlaydi (sozlamalar sahifasidagi rang doiralari)."""
+    if code not in VALID_THEMES:
+        raise Http404
+    if request.user.is_authenticated:
+        Profile.objects.update_or_create(user=request.user, defaults={'theme': code})
+    return set_theme_cookie(JsonResponse({'ok': True, 'theme': code}), code)
+
+
+# ---------- Odatlar (checklist) ----------
+def _streak(done_dates, day):
+    """Tanlangan kundan orqaga ketma-ket 'qildim' kunlari soni (bugun hali belgilanmagan bo'lsa, kechadan)."""
+    cur = day if day in done_dates else day - datetime.timedelta(days=1)
+    n = 0
+    while cur in done_dates:
+        n += 1
+        cur -= datetime.timedelta(days=1)
+    return n
+
+
+@login_required
+def habits_page(request):
+    today = timezone.localdate()
+    day = parse_date(request.GET.get('d', '') or '') or today
+    if day > today:
+        day = today
+    days = [today - datetime.timedelta(days=i) for i in range(6, -1, -1)]
+
+    dreams = (Dream.objects.filter(user=request.user, habits__isnull=False).distinct()
+              .prefetch_related('habits__logs').order_by('-created_at'))
+    cards = []
+    total_done = total_all = 0
+    for dream in dreams:
+        habits = []
+        done_count = 0
+        for h in dream.habits.all():
+            logs = {l.date: l.done for l in h.logs.all()}
+            status = None if day not in logs else ('done' if logs[day] else 'missed')
+            if status == 'done':
+                done_count += 1
+            habits.append({
+                'id': h.pk, 'title': h.title, 'status': status,
+                'week': [{'date': d, 'status': None if d not in logs else ('done' if logs[d] else 'missed')} for d in days],
+                'streak': _streak({d for d, v in logs.items() if v}, day),
+            })
+        total = len(habits)
+        total_done += done_count
+        total_all += total
+        cards.append({'dream': dream, 'habits': habits, 'done': done_count, 'total': total,
+                      'percent': round(done_count * 100 / total) if total else 0})
+    return render(request, 'dreams/habits.html', {
+        'cards': cards, 'day': day, 'today': today, 'days': days,
+        'total_done': total_done, 'total_all': total_all,
+        'total_percent': round(total_done * 100 / total_all) if total_all else 0,
+    })
+
+
+@login_required
+@require_POST
+def habit_mark(request, pk):
+    habit = get_object_or_404(Habit, pk=pk, dream__user=request.user)
+    today = timezone.localdate()
+    day = parse_date(request.POST.get('date', '') or '') or today
+    if day > today:
+        day = today
+    wanted = request.POST.get('status')
+    if wanted not in ('done', 'missed'):
+        raise Http404
+    log = HabitLog.objects.filter(habit=habit, date=day).first()
+    if log and log.done == (wanted == 'done'):
+        log.delete()  # shu tugma yana bosilsa, belgi olib tashlanadi
+        status = None
+    else:
+        HabitLog.objects.update_or_create(habit=habit, date=day, defaults={'done': wanted == 'done'})
+        status = wanted
+    dream_total = habit.dream.habits.count()
+    dream_done = HabitLog.objects.filter(habit__dream=habit.dream, date=day, done=True).count()
+    if request.headers.get('X-Requested-With') == 'fetch':
+        return JsonResponse({'status': status, 'dream_done': dream_done, 'dream_total': dream_total,
+                             'percent': round(dream_done * 100 / dream_total) if dream_total else 0})
+    return redirect(f"{reverse('habits')}?d={day.isoformat()}")

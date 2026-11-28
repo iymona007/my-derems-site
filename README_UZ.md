@@ -8,6 +8,14 @@ Keyin brauzerda http://127.0.0.1:8000 ni oching. Admin uchun: `python manage.py 
 
 (Qo'lda: `pip install -r requirements.txt`, `python manage.py migrate`, `python manage.py seed_missions`, `python manage.py runserver`)
 
+## Yangi imkoniyatlar
+- Yon panel (ikonka + sahifa nomi), mobil telefonda ☰ tugmasi bilan ochiladi
+- Orzu qo'shishda: sana, "🤲 Duolar" tugmasi (duoni tavsifga qo'shadi), ixtiyoriy Bismillah, o'z turkumini yozish (bosh sahifada tugma bo'lib chiqadi)
+- Duolar sahifasida foydalanuvchilar o'z duolarini qo'sha oladi
+- 🕰️ O'tmish: aniq sana yoki butun bir yil uchun xotira (matn + xohlagancha rasm)
+- 🖼️ Albom: xohlagancha rasm, har biriga tavsif va sana, yonma-yon (masonry) ko'rinish
+- ⚙️ Sozlamalar: til (O'zbekcha / English / Русский), mavzu (tungi / yorug'), standart ko'rinish, standart Bismillah
+
 ## Nimalar ishlaydi
 - Ro'yxatdan o'tish, kirish, chiqish
 - Lenta: qidiruv, turkum/bosqich/kayfiyat filtrlari, sahifalash
@@ -22,3 +30,11 @@ Keyin brauzerda http://127.0.0.1:8000 ni oching. Admin uchun: `python manage.py 
 - Yuklangan rasmlar Render'ning bepul rejasida qayta ishga tushganda o'chib ketadi.
   Doimiy saqlash uchun Render Disk ulang va `MEDIA_ROOT` ni shu disk yo'liga qo'ying
   (masalan `/var/data/media`).
+
+## Yangilanishlar (til, rang, xotira, duolar)
+- **Til:** EN / RU / UZ bosilganda butun sayt (Eshik, Shishalar, kirish va ro'yxatdan o'tish sahifalari, forma placeholder'lari, xato xabarlari, daraja va missiya nomlari) tanlangan tilga o'tadi. Sozlamalarda tilni tanlash ham sahifani darhol o'zgartiradi. Yangi matn qo'shsangiz `dreams/translations.py` ga (uz, en, ru) qatorini qo'shing.
+- **Rang:** Sozlamalarda 8 ta rang doirasi bor (Tungi, Yorug', Okean, O'rmon, Pushti, Quyosh, Qizil, Firuza). Bosilganda butun sahifa darhol shu rangga o'tadi va saqlanadi. Yangi rang qo'shish: `choices.py` → `THEMES`, `style.css` ichida `body[data-theme="..."]` bloki va `.swatch[data-v="..."] .dot`.
+- **Xotira qo'shish:** saqlashda xato bo'lsa, bosh sahifaga chiqib ketmasdan formada qoladi va xabar ko'rsatadi (xato Render Logs'da yoziladi).
+- **Duolar tugmasi:** orzu qo'shishdagi "Duolar" ro'yxatining birinchi bandi — Bismillah.
+- Yangilashdan keyin: `python manage.py migrate` (0004_more_themes).
+- **Odatlar:** orzu qo'shish/tahrirlash formasida "🔁 Odatlar" bo'limi bor, har qator yonidagi ＋ bosilsa yangi odat qatori qo'shiladi (Enter ham ishlaydi), ✕ olib tashlaydi. Yon paneldagi **✅ Odatlar** sahifasida har bir orzuning odatlari checklist bo'lib chiqadi: "Qildim / Qilmadim", oxirgi 7 kun, ketma-ket kunlar (🔥) va bajarilish foizi. Yangilashdan keyin: `python manage.py migrate` (0005_habits).

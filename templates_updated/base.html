@@ -1,6 +1,6 @@
-{% load static universe_tags %}
+{% load static universe_tags dreams_tags %}
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,54 +8,78 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/universe.css' %}">
 </head>
-<body>
+<body data-theme="{{ theme }}">
 
 <div class="sky" id="sky"></div>
 
-<header class="navbar">
-    <div class="container nav-inner">
+<header class="topbar">
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
+    <a href="{% url 'home' %}" class="logo">✨ DREAMS</a>
+</header>
+<div class="side-overlay" id="sideOverlay"></div>
+
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
         <a href="{% url 'home' %}" class="logo">✨ DREAMS</a>
 
-        <button class="menu-toggle" id="menuToggle" aria-label="Menyu">☰</button>
-
-        <nav class="nav-links" id="navLinks">
-            <a href="{% url 'home' %}">Orzular</a>
-            <a href="{% url 'duolar' %}">🤲 Duolar</a>
-
+        {% with cur=request.resolver_match.url_name %}
+        <nav class="side-nav">
+            <a href="{% url 'home' %}" class="{% if cur == 'home' or cur == 'dream_detail' %}active{% endif %}"><span class="ico">🏠</span><span>{% t "Orzular" %}</span></a>
             {% if user.is_authenticated %}
-                <a href="{% url 'dream_create' %}" class="btn btn-primary btn-sm">+ Orzu qo'shish</a>
-                <a href="{% url 'mission' %}">🚪 Eshik</a>
-                <a href="{% url 'bottle_list' %}">🍾 Shishalar</a>
-                <a href="{% url 'profile' user.username %}">Profilim</a>
-                {% level_badge user compact=True %}
-
-                <form method="post" action="{% url 'logout' %}" class="inline-form">
-                    {% csrf_token %}
-                    <button type="submit" class="link-button">Chiqish</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}">Kirish</a>
-                <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Ro'yxatdan o'tish</a>
+                <a href="{% url 'dream_create' %}" class="{% if cur == 'dream_create' or cur == 'dream_edit' %}active{% endif %}"><span class="ico">➕</span><span>{% t "Orzu qo'shish" %}</span></a>
+                <a href="{% url 'habits' %}" class="{% if cur == 'habits' %}active{% endif %}"><span class="ico">✅</span><span>{% t "Odatlar" %}</span></a>
+            {% endif %}
+            <a href="{% url 'duolar' %}" class="{% if cur == 'duolar' %}active{% endif %}"><span class="ico">🤲</span><span>{% t "Duolar" %}</span></a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'mission' %}" class="{% if cur == 'mission' %}active{% endif %}"><span class="ico">🚪</span><span>{% t "Eshik" %}</span></a>
+                <a href="{% url 'bottle_list' %}" class="{% if cur == 'bottle_list' or cur == 'bottle_create' or cur == 'bottle_detail' %}active{% endif %}"><span class="ico">🍾</span><span>{% t "Shishalar" %}</span></a>
+                <a href="{% url 'past_list' %}" class="{% if cur == 'past_list' or cur == 'past_add' %}active{% endif %}"><span class="ico">🕰️</span><span>{% t "O'tmish" %}</span></a>
+                <a href="{% url 'album' %}" class="{% if cur == 'album' %}active{% endif %}"><span class="ico">🖼️</span><span>{% t "Albom" %}</span></a>
+                <a href="{% url 'profile' user.username %}" class="{% if cur == 'profile' or cur == 'profile_edit' %}active{% endif %}"><span class="ico">👤</span><span>{% t "Profilim" %}</span></a>
+                <a href="{% url 'settings' %}" class="{% if cur == 'settings' %}active{% endif %}"><span class="ico">⚙️</span><span>{% t "Sozlamalar" %}</span></a>
             {% endif %}
         </nav>
+        {% endwith %}
+
+        <div class="side-foot">
+            {% if user.is_authenticated %}
+                {% level_badge user compact=True %}
+            {% endif %}
+            <div class="langs">
+                {% for code, label in LANGS %}
+                    <a href="{% url 'set_language' code %}?next={{ request.get_full_path|urlencode }}" class="{% if code == lang %}on{% endif %}" title="{{ label }}">{{ code|upper }}</a>
+                {% endfor %}
+            </div>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'logout' %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="side-btn"><span class="ico">🚪</span><span>{% t "Chiqish" %}</span></button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="side-btn"><span class="ico">🔑</span><span>{% t "Kirish" %}</span></a>
+                <a href="{% url 'register' %}" class="btn btn-primary btn-sm">{% t "Ro'yxatdan o'tish" %}</a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <div class="content">
+        {% if messages %}
+        <div class="container messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main class="container main">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="footer">
+            <div class="container">© DREAMS — {% t "orzularingni ulash, ilhomlan" %} 💜</div>
+        </footer>
     </div>
-</header>
-
-{% if messages %}
-<div class="container messages">
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-    {% endfor %}
 </div>
-{% endif %}
-
-<main class="container main">
-    {% block content %}{% endblock %}
-</main>
-
-<footer class="footer">
-    <div class="container">© DREAMS — orzularingni ulash, ilhomlan 💜</div>
-</footer>
 
 <script src="{% static 'js/main.js' %}"></script>
 </body>

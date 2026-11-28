@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% t "Odatlar" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <h2>✅ {% t "Kunlik odatlar" %}</h2>
+    <p class="hint">{% t "Har bir orzuingiz uchun odatlarni belgilang: bajardingizmi yoki yo'qmi." %}</p>
+</div>
+
+<div class="day-strip">
+    {% for d in days %}
+        <a href="?d={{ d|date:'Y-m-d' }}" class="day{% if d == day %} on{% endif %}{% if d == today %} today{% endif %}">
+            <small>{{ d|date:"D" }}</small><b>{{ d|date:"j" }}</b>
+        </a>
+    {% endfor %}
+</div>
+
+{% if cards %}
+    <div class="habit-total">
+        <span>{% if day == today %}{% t "Bugun" %}{% else %}{{ day|date:"d.m.Y" }}{% endif %}:
+            <b id="habitTotalDone">{{ total_done }}</b> / <b id="habitTotalAll">{{ total_all }}</b> {% t "bajarildi" %}</span>
+        <div class="hbar"><i id="habitTotalBar" style="width:{{ total_percent }}%"></i></div>
+    </div>
+
+    {% for c in cards %}
+        <article class="card habit-card">
+            <div class="habit-head">
+                <h3><a href="{{ c.dream.get_absolute_url }}">{{ c.dream.title }}</a></h3>
+                <span class="habit-count"><b class="js-done">{{ c.done }}</b> / <span class="js-total">{{ c.total }}</span> {% t "bajarildi" %}</span>
+            </div>
+            <div class="hbar"><i class="js-bar" style="width:{{ c.percent }}%"></i></div>
+            <ul class="habit-list">
+                {% for h in c.habits %}
+                    <li class="habit" data-status="{{ h.status|default:'' }}">
+                        <div class="habit-main">
+                            <span class="habit-title">{{ h.title }}</span>
+                            <span class="habit-meta">
+                                <span class="week">{% for w in h.week %}<i class="dot-{{ w.status|default:'none' }}" title="{{ w.date|date:'d.m' }}"></i>{% endfor %}</span>
+                                {% if h.streak %}<span class="streak">🔥 {{ h.streak }} {% t "kun ketma-ket" %}</span>{% endif %}
+                            </span>
+                        </div>
+                        <form method="post" action="{% url 'habit_mark' h.id %}" class="habit-mark">
+                            {% csrf_token %}
+                            <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+                            <button type="submit" name="status" value="done" class="mark mark-done">✅ {% t "Qildim" %}</button>
+                            <button type="submit" name="status" value="missed" class="mark mark-missed">❌ {% t "Qilmadim" %}</button>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'dream_edit' c.dream.pk %}" class="more">＋ {% t "Odat qo'shish" %}</a>
+        </article>
+    {% endfor %}
+{% else %}
+    <div class="empty">
+        <p>{% t "Hali odatlar yo'q." %}</p>
+        <p class="small">{% t "Odatlarni orzu qo'shish yoki tahrirlash sahifasida yozasiz." %}</p>
+        <a href="{% url 'dream_create' %}" class="btn btn-primary">➕ {% t "Orzu qo'shish" %}</a>
+    </div>
+{% endif %}
+{% endblock %}

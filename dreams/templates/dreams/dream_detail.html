@@ -1,17 +1,19 @@
 {% extends 'base.html' %}
+{% load dreams_tags %}
 {% block title %}{{ dream.title }}{% endblock %}
 {% block content %}
 <article class="form-box wide dream-detail">
     <div class="badges">
-        <span class="badge">{{ dream.get_category_display }}</span>
-        <span class="badge badge-{{ dream.stage }}">{{ dream.get_stage_display }}</span>
-        <span class="badge">{{ dream.get_mood_display }}</span>
-        {% if dream.visibility == 'private' %}<span class="badge">🔒 Faqat siz ko'rasiz</span>{% endif %}
+        <span class="badge">{% if dream.custom_category %}🏷️ {{ dream.custom_category }}{% else %}{% t dream.get_category_display %}{% endif %}</span>
+        <span class="badge badge-{{ dream.stage }}">{% t dream.get_stage_display %}</span>
+        <span class="badge">{% t dream.get_mood_display %}</span>
+        {% if dream.visibility == 'private' %}<span class="badge">🔒 {% t "Faqat siz ko'rasiz" %}</span>{% endif %}
     </div>
     <h2>{{ dream.title }}</h2>
     <p class="hint">
         <a href="{% url 'profile' dream.user.username %}">@{{ dream.user.username }}</a>
         · {{ dream.created_at|date:"d.m.Y" }}
+        {% if dream.dream_date %}· 📅 {{ dream.dream_date|date:"d.m.Y" }}{% endif %}
     </p>
 
     {% if dream.images.all %}
@@ -20,6 +22,11 @@
                 <img src="{{ img.image.url }}" alt="{{ dream.title }}" loading="lazy">
             {% endfor %}
         </div>
+    {% endif %}
+
+    {% if dream.bismillah %}
+        <p class="bismillah" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p class="bismillah-lat">Bismillahir rohmanir rohiym</p>
     {% endif %}
 
     <p class="detail-text">{{ dream.description|linebreaksbr }}</p>
@@ -36,13 +43,13 @@
             <span class="hint">❤ {{ dream.like_count }}</span>
         {% endif %}
         {% if user == dream.user %}
-            <a href="{% url 'dream_edit' dream.pk %}" class="btn btn-ghost btn-sm">✏️ Tahrirlash</a>
-            <a href="{% url 'dream_delete' dream.pk %}" class="btn btn-ghost btn-sm">🗑 O'chirish</a>
+            <a href="{% url 'dream_edit' dream.pk %}" class="btn btn-ghost btn-sm">✏️ {% t "Tahrirlash" %}</a>
+            <a href="{% url 'dream_delete' dream.pk %}" class="btn btn-ghost btn-sm">🗑 {% t "O'chirish" %}</a>
         {% endif %}
     </div>
 
     <section id="comments" class="comments">
-        <h3>Izohlar ({{ comments|length }})</h3>
+        <h3>{% t "Izohlar" %} ({{ comments|length }})</h3>
         {% for c in comments %}
             <div class="comment">
                 <div class="comment-head">
@@ -51,28 +58,28 @@
                     {% if user == c.user or user == dream.user %}
                         <form method="post" action="{% url 'comment_delete' c.pk %}" class="inline-form">
                             {% csrf_token %}
-                            <button type="submit" class="link-button" title="O'chirish">✕</button>
+                            <button type="submit" class="link-button" title="{% t "O'chirish" %}">✕</button>
                         </form>
                     {% endif %}
                 </div>
                 <p>{{ c.text|linebreaksbr }}</p>
             </div>
         {% empty %}
-            <p class="empty">Hali izoh yo'q.</p>
+            <p class="empty">{% t "Hali izoh yo'q." %}</p>
         {% endfor %}
 
         {% if user.is_authenticated %}
             <form method="post" action="{% url 'comment_add' dream.pk %}">
                 {% csrf_token %}
                 <div class="field">
-                    <textarea name="text" rows="3" maxlength="1000" placeholder="Fikringizni yozing..." required></textarea>
+                    <textarea name="text" rows="3" maxlength="1000" placeholder="{% t "Fikringizni yozing..." %}" required></textarea>
                 </div>
-                <button type="submit" class="btn btn-primary btn-sm">Yuborish</button>
+                <button type="submit" class="btn btn-primary btn-sm">{% t "Yuborish" %}</button>
             </form>
         {% else %}
-            <p class="hint"><a class="more" href="{% url 'login' %}?next={{ request.path }}">Kiring</a>, izoh qoldirish uchun.</p>
+            <p class="hint"><a class="more" href="{% url 'login' %}?next={{ request.path }}">{% t "Kiring" %}</a>, {% t "izoh qoldirish uchun." %}</p>
         {% endif %}
     </section>
-    <p><a href="{% url 'home' %}" class="more">← Lentaga qaytish</a></p>
+    <p><a href="{% url 'home' %}" class="more">← {% t "Lentaga qaytish" %}</a></p>
 </article>
 {% endblock %}

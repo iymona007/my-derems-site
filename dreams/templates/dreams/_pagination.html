@@ -1,11 +1,12 @@
-{% if dreams.paginator.num_pages > 1 %}
+{% load dreams_tags %}
+{% if pg.paginator.num_pages > 1 %}
 <nav class="pagination">
-    {% if dreams.has_previous %}
-        <a class="btn btn-ghost btn-sm" href="?{% if qs_str %}{{ qs_str }}&amp;{% endif %}page={{ dreams.previous_page_number }}">← Oldingi</a>
+    {% if pg.has_previous %}
+        <a class="btn btn-ghost btn-sm" href="?{% if qs_str %}{{ qs_str }}&amp;{% endif %}page={{ pg.previous_page_number }}">← {% t "Oldingi" %}</a>
     {% endif %}
-    <span>{{ dreams.number }} / {{ dreams.paginator.num_pages }}</span>
-    {% if dreams.has_next %}
-        <a class="btn btn-ghost btn-sm" href="?{% if qs_str %}{{ qs_str }}&amp;{% endif %}page={{ dreams.next_page_number }}">Keyingi →</a>
+    <span>{{ pg.number }} / {{ pg.paginator.num_pages }}</span>
+    {% if pg.has_next %}
+        <a class="btn btn-ghost btn-sm" href="?{% if qs_str %}{{ qs_str }}&amp;{% endif %}page={{ pg.next_page_number }}">{% t "Keyingi" %} →</a>
     {% endif %}
 </nav>
 {% endif %}

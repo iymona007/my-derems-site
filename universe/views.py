@@ -1,7 +1,9 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
+
+from dreams.i18n import get_prefs, render, tr
 
 from .forms import BottleForm
 from .models import Bottle, MissionCompletion
@@ -11,6 +13,7 @@ from django.contrib.auth.forms import UserCreationForm
 
 @login_required
 def mission(request):
+    lang = get_prefs(request)['lang']
     m = today_mission()
     today = timezone.localdate()
     done = bool(m) and MissionCompletion.objects.filter(user=request.user, mission=m, date=today).exists()
@@ -21,7 +24,7 @@ def mission(request):
         )
         if created:
             award(request.user, m.xp_reward)
-            messages.success(request, f'Eshik ochildi! +{m.xp_reward} XP ✨')
+            messages.success(request, f"{tr('Eshik ochildi!', lang)} +{m.xp_reward} XP ✨")
         return redirect('mission')
     history = MissionCompletion.objects.filter(user=request.user).select_related('mission').order_by('-date')[:7]
     return render(request, 'universe/mission.html', {
@@ -43,7 +46,8 @@ def bottle_create(request):
         b = form.save(commit=False)
         b.user = request.user
         b.save()
-        messages.success(request, f"Shisha dengizga tashlandi 🍾 {b.open_at:%d.%m.%Y} kuni ochiladi.")
+        lang = get_prefs(request)['lang']
+        messages.success(request, f"{tr('Shisha dengizga tashlandi', lang)} 🍾 {tr('Ochilish sanasi:', lang)} {b.open_at:%d.%m.%Y}")
         return redirect('bottle_list')
     return render(request, 'universe/bottle_form.html', {'form': form})
 
@@ -55,7 +59,7 @@ def bottle_detail(request, pk):
         b.opened_at = timezone.now()
         b.save(update_fields=['opened_at'])
         award(request.user, XP_BOTTLE_OPEN)
-        messages.success(request, f'Shisha ochildi! +{XP_BOTTLE_OPEN} XP 🍾')
+        messages.success(request, f"{tr('Shisha ochildi!', get_prefs(request)['lang'])} +{XP_BOTTLE_OPEN} XP 🍾")
     return render(request, 'universe/bottle_detail.html', {'bottle': b})
 
 def register(request):

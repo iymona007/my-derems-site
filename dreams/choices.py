@@ -29,3 +29,25 @@ VISIBILITY = [
     ('public', "🌍 Hamma ko'radi"),
     ('private', "🔒 Faqat men"),
 ]
+
+LANGUAGES = [
+    ('uz', "O'zbekcha"),
+    ('en', "English"),
+    ('ru', "Русский"),
+]
+
+THEMES = [
+    ('night', "🌙 Tungi"),
+    ('light', "☀️ Yorug'"),
+    ('ocean', "🌊 Okean"),
+    ('forest', "🌲 O'rmon"),
+    ('rose', "🌸 Pushti"),
+    ('sunset', "🌅 Quyosh"),
+    ('crimson', "❤️ Qizil"),
+    ('teal', "🧊 Firuza"),
+]
+
+PAST_KINDS = [
+    ('date', "📅 Aniq sana"),
+    ('year', "🗓️ Butun bir yil"),
+]
