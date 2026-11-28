@@ -4,7 +4,7 @@
 {% block content %}
 <div class="form-box wide">
     <h2>⚙️ {% t "Sozlamalar" %}</h2>
-    <form method="post" id="settingsForm" data-theme-url="{% url 'set_theme' 'THEME' %}" data-lang-url="{% url 'set_language' 'LANG' %}">
+    <form method="post" id="settingsForm" data-theme-url="{% url 'set_theme' 'THEME' %}" data-lang-url="{% url 'set_language' 'LANG' %}" data-bg-url="{% url 'background_upload' %}" data-bg-remove-url="{% url 'background_remove' %}" data-bg-loading="{% t "Yuklanmoqda..." %}">
         {% csrf_token %}
         {{ form.non_field_errors }}
 
@@ -18,7 +18,7 @@
             <div id="themeSwatches">
                 <h4 class="swatch-title">{% t "Ranglar" %}</h4>
                 <div class="swatches">
-                    {% for value, label in form.theme.field.choices %}{% if value|slice:":2" != "p-" %}
+                    {% for value, label in form.theme.field.choices %}{% if value|slice:":2" != "p-" and value != "custom" %}
                         <label class="swatch" data-v="{{ value }}" title="{% t label %}">
                             <input type="radio" name="{{ form.theme.html_name }}" value="{{ value }}"{% if form.theme.value == value %} checked{% endif %}>
                             <span class="dot"></span>
@@ -35,8 +35,20 @@
                             <em>{% t label %}</em>
                         </label>
                     {% endif %}{% endfor %}
+                    <label class="swatch photo" data-v="custom" id="ownSwatch" title="{% t "📤 Mening rasmim" %}"{% if not form.instance.background %} hidden{% endif %}>
+                        <input type="radio" name="{{ form.theme.html_name }}" value="custom"{% if form.theme.value == "custom" %} checked{% endif %}>
+                        <span class="dot"></span>
+                        <em>{% t "📤 Mening rasmim" %}</em>
+                    </label>
+                </div>
+                <div class="bg-upload">
+                    <input type="file" id="bgFile" accept="image/jpeg,image/png,image/webp" hidden>
+                    <button type="button" class="btn btn-ghost btn-sm" id="bgPick">📤 {% t "Rasm yuklash" %}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="bgRemove"{% if not form.instance.background %} hidden{% endif %}>🗑 {% t "Mening rasmimni o'chirish" %}</button>
+                    <span class="small" id="bgMsg" aria-live="polite"></span>
                 </div>
             </div>
+            <span class="small">{% t "O'zingizning rasmingizni yuklang — sayt ranglari rasmingiz ranglariga moslashadi." %}</span><br>
             <span class="small">{% t "Rang yoki rasm tanlang — butun sahifa shunga o'zgaradi, sayt ranglari esa rasmga moslashadi." %}</span>
             {{ form.theme.errors }}
         </div>

@@ -16,6 +16,8 @@ class Profile(models.Model):
     theme = models.CharField('Mavzu', max_length=10, choices=THEMES, default='night')
     default_visibility = models.CharField("Orzular ko'rinishi (standart)", max_length=10, choices=VISIBILITY, default='public')
     default_bismillah = models.BooleanField("Orzularni Bismillah bilan boshlash (standart)", default=False)
+    background = models.ImageField('Fon rasmi', upload_to='backgrounds/', blank=True)
+    bg_palette = models.JSONField('Fon palitrasi', default=dict, blank=True)
 
     def __str__(self):
         return self.name or self.user.get_username()

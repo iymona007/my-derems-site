@@ -1,5 +1,7 @@
 import datetime
+import io
 import logging
+import secrets
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -7,6 +9,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import Http404, JsonResponse
+from django.core.files.base import ContentFile
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -20,7 +23,10 @@ from universe.services import XP_ACHIEVED, XP_NEW_DREAM, award, today_mission
 from .choices import CATEGORIES, MOODS, STAGES
 from .duas import DUAS
 from .forms import DreamForm, DuaForm, PastForm, ProfileForm, SettingsForm, UploadForm
+from PIL import Image
+
 from .i18n import VALID_LANGS, VALID_THEMES, get_prefs, render, tr
+from .palette import custom_theme_css, extract_palette
 from .models import Comment, Dream, DreamImage, Dua, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
 from .quotes import QUOTES
 
@@ -564,7 +570,11 @@ def set_theme(request, code):
     if code not in VALID_THEMES:
         raise Http404
     if request.user.is_authenticated:
-        Profile.objects.update_or_create(user=request.user, defaults={'theme': code})
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        if code == 'custom' and not (profile.background and profile.bg_palette):
+            raise Http404
+        profile.theme = code
+        profile.save(update_fields=['theme'])
     return set_theme_cookie(JsonResponse({'ok': True, 'theme': code}), code)
 
 
@@ -640,3 +650,62 @@ def habit_mark(request, pk):
         return JsonResponse({'status': status, 'dream_done': dream_done, 'dream_total': dream_total,
                              'percent': round(dream_done * 100 / dream_total) if dream_total else 0})
     return redirect(f"{reverse('habits')}?d={day.isoformat()}")
+
+
+# ---------- O'z rasmini fon qilish ----------
+BG_MAX_MB = 15
+BG_FORMATS = {'JPEG': 'jpg', 'PNG': 'png', 'WEBP': 'webp'}
+
+
+@login_required
+@require_POST
+def background_upload(request):
+    """Foydalanuvchi rasmini fon qiladi va sayt ranglarini shu rasmdan oladi."""
+    lang = get_prefs(request)['lang']
+
+    def fail(message):
+        return JsonResponse({'ok': False, 'error': tr(message, lang)}, status=400)
+
+    upload = request.FILES.get('background')
+    if not upload:
+        return fail("Rasm tanlanmadi.")
+    if upload.size > BG_MAX_MB * 1024 * 1024:
+        return fail("Rasm hajmi 15 MB dan oshmasligi kerak.")
+    data = upload.read()
+    try:
+        img = Image.open(io.BytesIO(data))
+        fmt = img.format
+        img.verify()
+        if fmt not in BG_FORMATS:
+            raise ValueError(fmt)
+        palette = extract_palette(data)
+    except Exception:
+        return fail("Faqat JPG, PNG yoki WEBP rasm yuklang.")
+
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if profile.background:
+        profile.background.delete(save=False)
+    profile.background.save(f"{secrets.token_hex(8)}.{BG_FORMATS[fmt]}", ContentFile(data), save=False)
+    profile.bg_palette = palette
+    profile.theme = 'custom'
+    profile.save()
+    url = profile.background.url
+    response = JsonResponse({
+        'ok': True, 'url': url, 'css': custom_theme_css(url, palette),
+        'message': tr("Rasm yuklandi, sayt ranglari unga moslashdi.", lang),
+    })
+    return set_theme_cookie(response, 'custom')
+
+
+@login_required
+@require_POST
+def background_remove(request):
+    profile, _ = Profile.objects.get_or_create(user=request.user)
+    if profile.background:
+        profile.background.delete(save=False)
+    profile.background = ''
+    profile.bg_palette = {}
+    if profile.theme == 'custom':
+        profile.theme = 'night'
+    profile.save()
+    return set_theme_cookie(JsonResponse({'ok': True, 'theme': profile.theme}), profile.theme)

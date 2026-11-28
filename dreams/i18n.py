@@ -1,3 +1,6 @@
+from urllib.parse import quote
+
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.forms import BaseForm
 from django.shortcuts import render as django_render
@@ -16,18 +19,22 @@ def get_prefs(request):
         return cached
     lang = request.COOKIES.get('lang')
     theme = request.COOKIES.get('theme')
+    custom_css = ''
     user = getattr(request, 'user', None)
     if user is not None and user.is_authenticated:
         from .models import Profile
-        row = Profile.objects.filter(user_id=user.pk).values('language', 'theme').first()
+        from .palette import custom_theme_css
+        row = Profile.objects.filter(user_id=user.pk).values('language', 'theme', 'background', 'bg_palette').first()
         if row:
             lang = row['language'] or lang
             theme = row['theme'] or theme
+            if row['background'] and row['bg_palette']:
+                custom_css = custom_theme_css(settings.MEDIA_URL + quote(row['background']), row['bg_palette'])
     if lang not in VALID_LANGS:
         lang = 'uz'
-    if theme not in VALID_THEMES:
+    if theme not in VALID_THEMES or (theme == 'custom' and not custom_css):
         theme = 'night'
-    prefs = {'lang': lang, 'theme': theme}
+    prefs = {'lang': lang, 'theme': theme, 'custom_css': custom_css}
     request._site_prefs = prefs
     return prefs
 

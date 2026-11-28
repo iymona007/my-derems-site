@@ -406,10 +406,11 @@ input[type=file]::file-selector-button { background: var(--lavender-500); color:
 @media (max-width: 560px) { .habit-mark { width: 100%; } .mark { flex: 1; } }
 
 /* Rasm fonlari: rasm fonga qo'yiladi, ranglar rasmga moslashadi */
-body[data-theme^="p-"] { background: #05070d; }
-body[data-theme^="p-"] .sky { display: none; }
-body[data-theme^="p-"]::before { content: ""; position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
-body[data-theme^="p-"] .card, body[data-theme^="p-"] .stat, body[data-theme^="p-"] .widget, body[data-theme^="p-"] .form-box { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+body[data-theme^="p-"], body[data-theme="custom"] { background: #05070d; }
+body[data-theme^="p-"] .sky, body[data-theme="custom"] .sky { display: none; }
+body[data-theme^="p-"]::before, body[data-theme="custom"]::before { content: ""; position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; }
+body[data-theme^="p-"] .card, body[data-theme^="p-"] .stat, body[data-theme^="p-"] .widget, body[data-theme^="p-"] .form-box,
+body[data-theme="custom"] .card, body[data-theme="custom"] .stat, body[data-theme="custom"] .widget, body[data-theme="custom"] .form-box { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 body[data-theme="p-sea"] {
     --bg: #05070d; --card: rgba(6, 30, 48, .72); --card-2: rgba(10, 50, 74, .78); --border: rgba(120, 200, 230, .30); --text: #eaf8ff; --muted: #a9cfe0;
     --input-bg: rgba(5, 24, 40, .72); --input-border: rgba(120, 200, 230, .30); --side-bg: rgba(4, 22, 38, .80);
@@ -467,3 +468,6 @@ body[data-theme="p-desert"]::before { background-image: linear-gradient(rgba(4, 
 .swatch-title { margin: 14px 0 4px; font-size: .9rem; color: var(--muted); font-weight: 600; }
 .swatch.photo { min-width: 112px; }
 .swatch.photo .dot { width: 96px; height: 56px; border-radius: 12px; background-size: cover; background-position: center; }
+.swatch[hidden], .btn[hidden] { display: none !important; }
+.swatch[data-v="custom"] .dot { background-size: cover; background-position: center; }
+.bg-upload { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 6px; }

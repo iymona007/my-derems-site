@@ -91,6 +91,12 @@ class SettingsForm(forms.ModelForm):
         model = Profile
         fields = ['language', 'theme', 'default_visibility', 'default_bismillah']
 
+    def clean_theme(self):
+        theme = self.cleaned_data['theme']
+        if theme == 'custom' and not (self.instance.background and self.instance.bg_palette):
+            return 'night'  # rasm yuklanmagan bo'lsa, "Mening rasmim" tanlab bo'lmaydi
+        return theme
+
 
 class DuaForm(forms.ModelForm):
     class Meta:

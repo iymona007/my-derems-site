@@ -52,6 +52,8 @@ THEMES = [
     ('p-dusk', "🌇 Shom"),
     ('p-nebula', "🌌 Koinot"),
     ('p-desert', "🏜️ Cho'l"),
+    # Foydalanuvchi o'zi yuklagan rasm: ranglar rasmdan olinadi
+    ('custom', "📤 Mening rasmim"),
 ]
 
 PAST_KINDS = [

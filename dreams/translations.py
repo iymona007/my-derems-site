@@ -372,3 +372,17 @@ _PHOTO = [
 ]
 for _uz, _en, _ru in _PHOTO:
     TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+_OWNBG = [
+    ("📤 Mening rasmim", "📤 My picture", "📤 Моя картинка"),
+    ("Rasm yuklash", "Upload a picture", "Загрузить картинку"),
+    ("Mening rasmimni o'chirish", "Remove my picture", "Удалить мою картинку"),
+    ("Yuklanmoqda...", "Uploading...", "Загрузка..."),
+    ("Rasm tanlanmadi.", "No picture selected.", "Картинка не выбрана."),
+    ("Rasm hajmi 15 MB dan oshmasligi kerak.", "The picture must not exceed 15 MB.", "Размер картинки не должен превышать 15 МБ."),
+    ("Faqat JPG, PNG yoki WEBP rasm yuklang.", "Please upload a JPG, PNG or WEBP picture.", "Загрузите картинку JPG, PNG или WEBP."),
+    ("Rasm yuklandi, sayt ranglari unga moslashdi.", "Picture uploaded — the site colors now match it.", "Картинка загружена — цвета сайта подстроились под неё."),
+    ("O'zingizning rasmingizni yuklang — sayt ranglari rasmingiz ranglariga moslashadi.", "Upload your own picture — the site colors will match it.", "Загрузите свою картинку — цвета сайта подстроятся под неё."),
+]
+for _uz, _en, _ru in _OWNBG:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})

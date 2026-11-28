@@ -211,6 +211,56 @@
                 window.location.href = url + '?next=' + encodeURIComponent(window.location.pathname);
             });
         }
+        // O'z rasmini fon qilish: yuklanadi va sayt ranglari rasmdan olinadi
+        var bgFile = document.getElementById('bgFile');
+        if (bgFile) {
+            var bgMsg = document.getElementById('bgMsg');
+            var ownSwatch = document.getElementById('ownSwatch');
+            var bgRemove = document.getElementById('bgRemove');
+            var customStyle = document.getElementById('customBg');
+            var post = function (url, body) {
+                return fetch(url, { method: 'POST', body: body, credentials: 'same-origin',
+                                    headers: { 'X-CSRFToken': csrf ? csrf.value : '' } });
+            };
+            document.getElementById('bgPick').addEventListener('click', function () { bgFile.click(); });
+            bgFile.addEventListener('change', function () {
+                var file = bgFile.files[0];
+                if (!file) return;
+                var fd = new FormData();
+                fd.append('background', file);
+                bgMsg.textContent = settingsForm.getAttribute('data-bg-loading');
+                post(settingsForm.getAttribute('data-bg-url'), fd)
+                    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                    .then(function (res) {
+                        if (!res.ok || !res.d.ok) { bgMsg.textContent = (res.d && res.d.error) || '⚠️'; return; }
+                        customStyle.textContent = res.d.css;
+                        document.body.setAttribute('data-theme', 'custom');
+                        ownSwatch.hidden = false;
+                        ownSwatch.querySelector('input').checked = true;
+                        bgRemove.hidden = false;
+                        bgMsg.textContent = res.d.message;
+                    })
+                    .catch(function () { bgMsg.textContent = '⚠️'; });
+                bgFile.value = '';
+            });
+            bgRemove.addEventListener('click', function () {
+                post(settingsForm.getAttribute('data-bg-remove-url'), new FormData())
+                    .then(function (r) { return r.json(); })
+                    .then(function () {
+                        customStyle.textContent = '';
+                        if (document.body.getAttribute('data-theme') === 'custom') {
+                            document.body.setAttribute('data-theme', 'night');
+                            var night = settingsForm.querySelector('input[name=theme][value=night]');
+                            if (night) night.checked = true;
+                        }
+                        ownSwatch.hidden = true;
+                        ownSwatch.querySelector('input').checked = false;
+                        bgRemove.hidden = true;
+                        bgMsg.textContent = '';
+                    });
+            });
+        }
+
         settingsForm.querySelectorAll('#themeSwatches input[type=radio]').forEach(function (r) {
             r.addEventListener('change', function () {
                 document.body.setAttribute('data-theme', r.value);

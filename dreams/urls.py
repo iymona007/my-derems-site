@@ -31,6 +31,8 @@ urlpatterns = [
     path('settings/', views.settings_page, name='settings'),
     path('lang/<str:code>/', views.set_language, name='set_language'),
     path('theme/<str:code>/', views.set_theme, name='set_theme'),
+    path('settings/background/', views.background_upload, name='background_upload'),
+    path('settings/background/remove/', views.background_remove, name='background_remove'),
     path('profile/edit/', views.profile_edit, name='profile_edit'),
     path('u/<str:username>/', views.profile, name='profile'),
 ]
