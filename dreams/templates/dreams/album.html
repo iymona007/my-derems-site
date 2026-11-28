@@ -13,7 +13,7 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         <div class="field">
-            <label for="{{ form.images.id_for_label }}">{% t "Rasmlar" %} <span class="small">({% t "20 tagacha, har biri 5 MB gacha" %})</span></label>
+            <label for="{{ form.images.id_for_label }}">{% t "Rasmlar" %} <span class="small">({% t "20 tagacha, har biri 15 MB gacha" %})</span></label>
             {{ form.images }}{{ form.images.errors }}
         </div>
         <div class="row">

@@ -7,8 +7,8 @@ from .models import Dream, Dua, Profile
 
 MAX_IMAGES = 10
 MAX_ALBUM_IMAGES = 20
-MAX_IMAGE_MB = 5
-MAX_AVATAR_MB = 3
+MAX_IMAGE_MB = 15
+MAX_AVATAR_MB = 8
 
 DATE_WIDGET = lambda: forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')  # noqa: E731
 

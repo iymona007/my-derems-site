@@ -1,8 +1,8 @@
-from django.conf import settings
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path, re_path
-from django.views.static import serve
+
+from dreams.media import media_file
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -17,8 +17,8 @@ urlpatterns = [
     ),
     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
 
-    # Yuklangan rasmlar (kichik sayt uchun yetarli)
-    re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    # Yuklangan rasmlar bazadan beriladi (Render'da disk vaqtinchalik)
+    re_path(r'^media/(?P<path>.*)$', media_file),
 
     path('', include('dreams.urls')),
     path('', include('universe.urls')),
