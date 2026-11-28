@@ -45,6 +45,13 @@ THEMES = [
     ('sunset', "🌅 Quyosh"),
     ('crimson', "❤️ Qizil"),
     ('teal', "🧊 Firuza"),
+    # Rasm fonlari: rasm fonga qo'yiladi, ranglar rasmga moslanadi
+    ('p-sea', "🌊 Dengiz"),
+    ('p-peaks', "🏔️ Tog'lar"),
+    ('p-woods', "🌳 Zich o'rmon"),
+    ('p-dusk', "🌇 Shom"),
+    ('p-nebula', "🌌 Koinot"),
+    ('p-desert', "🏜️ Cho'l"),
 ]
 
 PAST_KINDS = [

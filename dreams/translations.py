@@ -358,3 +358,17 @@ _DUAS2 = [
 ]
 for _uz, _en, _ru in _DUAS2:
     TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+_PHOTO = [
+    ("🌊 Dengiz", "🌊 Sea", "🌊 Море"),
+    ("🏔️ Tog'lar", "🏔️ Mountains", "🏔️ Горы"),
+    ("🌳 Zich o'rmon", "🌳 Dense forest", "🌳 Густой лес"),
+    ("🌇 Shom", "🌇 Evening", "🌇 Вечер"),
+    ("🌌 Koinot", "🌌 Space", "🌌 Космос"),
+    ("🏜️ Cho'l", "🏜️ Desert", "🏜️ Пустыня"),
+    ("Ranglar", "Colors", "Цвета"),
+    ("Rasm fonlari", "Picture backgrounds", "Фоновые картинки"),
+    ("Rang yoki rasm tanlang — butun sahifa shunga o'zgaradi, sayt ranglari esa rasmga moslashadi.", "Pick a color or a picture — the whole site changes, and its colors match the picture.", "Выберите цвет или картинку — весь сайт изменится, а цвета подстроятся под картинку."),
+]
+for _uz, _en, _ru in _PHOTO:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})

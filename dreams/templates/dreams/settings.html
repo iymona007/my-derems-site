@@ -15,16 +15,29 @@
 
         <div class="field">
             <label>🎨 {% t "Rang" %}</label>
-            <div class="swatches" id="themeSwatches">
-                {% for value, label in form.theme.field.choices %}
-                    <label class="swatch" data-v="{{ value }}" title="{% t label %}">
-                        <input type="radio" name="{{ form.theme.html_name }}" value="{{ value }}"{% if form.theme.value == value %} checked{% endif %}>
-                        <span class="dot"></span>
-                        <em>{% t label %}</em>
-                    </label>
-                {% endfor %}
+            <div id="themeSwatches">
+                <h4 class="swatch-title">{% t "Ranglar" %}</h4>
+                <div class="swatches">
+                    {% for value, label in form.theme.field.choices %}{% if value|slice:":2" != "p-" %}
+                        <label class="swatch" data-v="{{ value }}" title="{% t label %}">
+                            <input type="radio" name="{{ form.theme.html_name }}" value="{{ value }}"{% if form.theme.value == value %} checked{% endif %}>
+                            <span class="dot"></span>
+                            <em>{% t label %}</em>
+                        </label>
+                    {% endif %}{% endfor %}
+                </div>
+                <h4 class="swatch-title">🖼️ {% t "Rasm fonlari" %}</h4>
+                <div class="swatches">
+                    {% for value, label in form.theme.field.choices %}{% if value|slice:":2" == "p-" %}
+                        <label class="swatch photo" data-v="{{ value }}" title="{% t label %}">
+                            <input type="radio" name="{{ form.theme.html_name }}" value="{{ value }}"{% if form.theme.value == value %} checked{% endif %}>
+                            <span class="dot"></span>
+                            <em>{% t label %}</em>
+                        </label>
+                    {% endif %}{% endfor %}
+                </div>
             </div>
-            <span class="small">{% t "Rangni tanlang — butun sahifa shu rangga o'zgaradi." %}</span>
+            <span class="small">{% t "Rang yoki rasm tanlang — butun sahifa shunga o'zgaradi, sayt ranglari esa rasmga moslashadi." %}</span>
             {{ form.theme.errors }}
         </div>
 
