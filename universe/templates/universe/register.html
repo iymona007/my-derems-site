@@ -37,19 +37,20 @@
                 <label>{% t "Foydalanuvchi nomi" %}</label>
                 <input type="text" name="username"
                        value="{{ form.username.value|default:'' }}"
-                       placeholder="{% t "Username yarating" %}" required>
+                       placeholder="{% t "Username yarating" %}"
+                       autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </div>
 
             <div class="field">
                 <label>{% t "Parol" %}</label>
                 <input type="password" name="password1"
-                       placeholder="{% t "Parol yarating" %}" required>
+                       placeholder="{% t "Parol yarating" %}" autocomplete="new-password" required>
             </div>
 
             <div class="field">
                 <label>{% t "Parolni tasdiqlash" %}</label>
                 <input type="password" name="password2"
-                       placeholder="{% t "Parolni qayta kiriting" %}" required>
+                       placeholder="{% t "Parolni qayta kiriting" %}" autocomplete="new-password" required>
             </div>
 
             <button type="submit">{% t "Hisob yaratish" %} →</button>

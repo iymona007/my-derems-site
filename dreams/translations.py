@@ -570,3 +570,53 @@ _LEARN = [
 ]
 for _uz, _en, _ru in _LEARN:
     TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+# ---------- Maslahat ----------
+_ADVICE = [
+    ("Maslahat", "Advice", "Совет"),
+    ("Maslahatlar", "Advice", "Советы"),
+    ("Orzuingizga yetish uchun maslahatlar", "Advice for reaching your dream", "Советы, как достичь мечты"),
+    ("Orzuingizga yetish uchun: 40 kun tahajjud va 400 000 marta istig‘for.", "To reach your dream: 40 days of Tahajjud and 400,000 times istighfar.", "Чтобы достичь мечты: 40 дней тахаджуд и 400 000 раз истигфар."),
+    ("Xohlagan maslahatni bosing — u tavsifga qo'shiladi.", "Tap any advice — it will be added to the description.", "Нажмите на любой совет — он добавится в описание."),
+    ("Hammasini qo'shish", "Add all", "Добавить все"),
+    ("Barcha maslahatlar", "All advice", "Все советы"),
+    ("40 kun tahajjud namozi", "40 days of Tahajjud prayer", "40 дней намаза тахаджуд"),
+    ("Imkon qadar tunning oxirgi qismida turib, Allohdan orzularingni so‘ra.", "As much as you can, wake up in the last part of the night and ask Allah for your dreams.", "По возможности вставайте в последней части ночи и просите у Аллаха о своих мечтах."),
+    ("400 000 marta istig‘for", "400,000 times istighfar", "400 000 раз истигфар"),
+    ("«Astag‘firulloh» deb, istig‘forni kundalik hayotingga kirit. O‘zingni qiynamasdan, imkoningga qarab davom et.", "Say “Astaghfirullah” and make istighfar part of your daily life. Keep going within your means, without burdening yourself.", "Говорите «Астагфируллах» и сделайте истигфар частью повседневной жизни. Продолжайте по возможности, не изнуряя себя."),
+    ("Har kuni duo qilish", "Make dua every day", "Делайте дуа каждый день"),
+    ("Orzularingni Allohdan chin qalbdan so‘ra.", "Ask Allah for your dreams sincerely, from the heart.", "Просите Аллаха о своих мечтах искренне, от всего сердца."),
+    ("Salovat aytish", "Send salawat", "Читайте салават"),
+    ("Payg‘ambarimiz Muhammad ﷺ ga ko‘proq salovat ayt.", "Send more blessings (salawat) upon our Prophet Muhammad ﷺ.", "Чаще посылайте салават нашему Пророку Мухаммаду ﷺ."),
+    ("5 vaqt namozni ado etish", "Pray the 5 daily prayers", "Совершайте 5 ежедневных намазов"),
+    ("Namozni hayotingning eng muhim qismiga aylantir.", "Make prayer the most important part of your life.", "Сделайте намаз важнейшей частью своей жизни."),
+    ("Sadaqa qilish", "Give charity", "Творите садаку"),
+    ("Oz bo‘lsa ham, imkoning yetganicha sadaqa qil.", "Even if it is little, give charity as much as you can.", "Пусть понемногу, но подавайте садаку, сколько можете."),
+    ("Ota-onaning duosini olish", "Earn your parents' dua", "Получайте дуа родителей"),
+    ("Ularning roziligini olishga harakat qil.", "Try to earn their approval.", "Старайтесь заслужить их довольство."),
+    ("Har kuni Qur'on o‘qish", "Read the Qur'an every day", "Читайте Коран каждый день"),
+    ("Oz bo‘lsa ham, muntazam tilovat qil.", "Even a little, recite regularly.", "Хоть понемногу, но читайте регулярно."),
+    ("Istixora namozi", "Istikhara prayer", "Намаз истихара"),
+    ("Muhim qarorlar oldidan Allohdan yaxshilik so‘ra.", "Before important decisions, ask Allah for what is best.", "Перед важными решениями просите у Аллаха наилучшего."),
+    ("Shukr qilish", "Be thankful", "Благодарите"),
+    ("Bor ne'matlaring uchun har kuni Alhamdulillah de.", "Say Alhamdulillah every day for the blessings you have.", "Говорите «Альхамдулиллях» каждый день за имеющиеся у вас блага."),
+    ("Maqsadlarni yozib chiqish", "Write down your goals", "Запишите свои цели"),
+    ("Nimaga erishmoqchi ekaningni aniq yoz.", "Write clearly what you want to achieve.", "Чётко напишите, чего хотите достичь."),
+    ("Har kuni bir qadam tashlash", "Take one step every day", "Делайте по шагу каждый день"),
+    ("Orzuing uchun amaliy harakat qil.", "Take practical action for your dream.", "Предпринимайте практические действия ради мечты."),
+    ("Umidsizlikka tushmaslik", "Don't lose hope", "Не отчаивайтесь"),
+    ("Duolaring ijobat bo‘lishini sabr bilan kut.", "Wait patiently for your duas to be answered.", "С терпением ждите, что ваши дуа будут услышаны."),
+    ("Halol rizq izlash", "Seek halal sustenance", "Ищите халяльный удел"),
+    ("Maqsadlaringga halol yo‘l bilan intil.", "Strive toward your goals in a halal way.", "Стремитесь к своим целям дозволенным путём."),
+    ("Tavakkul qilish", "Put your trust in Allah", "Уповайте на Аллаха"),
+    ("Qo‘lingdan kelganini qil va natijani Allohga topshir.", "Do what you can and leave the result to Allah.", "Сделайте всё, что в ваших силах, а результат вверьте Аллаху."),
+    ("Orzular uchun chiroyli duo", "A beautiful dua for dreams", "Красивое дуа о мечтах"),
+    ("Ey Rabbimiz, bizga dunyoda ham yaxshilik, oxiratda ham yaxshilik ato et va bizni do‘zax azobidan saqla.", "Our Lord, give us good in this world and good in the hereafter, and protect us from the punishment of the Fire.", "Господь наш! Даруй нам добро в этом мире и добро в будущем и защити нас от мучений Огня."),
+    ("Username yoki parol noto'g'ri. Katta-kichik harf farqsiz, lekin bo'sh joy qo'ymang.", "Wrong username or password. Capital letters don't matter, but avoid spaces.", "Неверное имя пользователя или пароль. Регистр не важен, но не ставьте пробелы."),
+]
+for _uz, _en, _ru in _ADVICE:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+TRANSLATIONS.setdefault("Diqqat: ma'lumotlar bazasi doimiy emas (SQLite). Foydalanuvchilar va orzular restartdan keyin yo'qoladi. Render'da PostgreSQL ulang.", {
+    'en': "Warning: the database is not persistent (SQLite). Users and dreams will be lost after a restart. Connect PostgreSQL on Render.",
+    'ru': "Внимание: база данных не постоянная (SQLite). Пользователи и мечты пропадут после перезапуска. Подключите PostgreSQL на Render."})

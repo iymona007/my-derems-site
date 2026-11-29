@@ -27,6 +27,7 @@ from .forms import DreamForm, DuaForm, PastForm, ProfileForm, SettingsForm, Uplo
 from PIL import Image
 
 from .i18n import VALID_LANGS, VALID_THEMES, get_prefs, render, tr
+from .advice import ADVICE, ADVICE_DUA, ADVICE_INTRO
 from .palette import custom_theme_css, extract_palette
 from .models import Comment, Dream, DreamImage, Dua, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
 from .quotes import QUOTES
@@ -259,7 +260,7 @@ def dream_create(request):
         messages.success(request, T(request, "Orzu joylandi!") + f" +{gained} XP ✨")
         return redirect('dream_detail', pk=dream.pk)
     return render(request, 'dreams/dream_form.html', {
-        'form': form, 'dream': None, 'duas_data': picker_duas(request),
+        'form': form, 'dream': None, 'duas_data': picker_duas(request), **advice_context(),
         'habit_rows': habit_rows_for(request, None),
     })
 
@@ -292,7 +293,7 @@ def dream_edit(request, pk):
             messages.success(request, T(request, "O'zgarishlar saqlandi."))
         return redirect('dream_detail', pk=dream.pk)
     return render(request, 'dreams/dream_form.html', {
-        'form': form, 'dream': dream, 'duas_data': picker_duas(request),
+        'form': form, 'dream': dream, 'duas_data': picker_duas(request), **advice_context(),
         'habit_rows': habit_rows_for(request, dream),
     })
 
@@ -352,6 +353,14 @@ def comment_delete(request, pk):
 
 
 # ---------- Duolar ----------
+
+def advice_context():
+    return {'advice': ADVICE, 'advice_intro': ADVICE_INTRO, 'advice_dua': ADVICE_DUA}
+
+
+def advice_page(request):
+    return render(request, 'dreams/advice.html', advice_context())
+
 
 def duolar_context(form=None):
     return {

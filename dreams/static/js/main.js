@@ -139,6 +139,40 @@
 
 
 
+    // Orzu formasi: "Maslahat" tugmasi — maslahatni tavsifga qo'shish
+    var advBtn = document.getElementById('openAdvice');
+    var advModal = document.getElementById('adviceModal');
+    var advDesc = document.getElementById('id_description');
+    if (advBtn && advModal && advDesc) {
+        var insertText = function (text) {
+            var start = advDesc.selectionStart, end = advDesc.selectionEnd;
+            if (typeof start !== 'number') { start = end = advDesc.value.length; }
+            var before = advDesc.value.slice(0, start), after = advDesc.value.slice(end);
+            var glue = before && !/\n\n$/.test(before) ? (/\n$/.test(before) ? '\n' : '\n\n') : '';
+            var ins = glue + text + '\n';
+            advDesc.value = before + ins + after;
+            var pos = (before + ins).length;
+            advDesc.focus();
+            advDesc.setSelectionRange(pos, pos);
+        };
+        var advClose = function () { advModal.hidden = true; };
+        advBtn.addEventListener('click', function () { advModal.hidden = false; });
+        document.getElementById('closeAdvice').addEventListener('click', advClose);
+        advModal.addEventListener('click', function (e) { if (e.target === advModal) { advClose(); } });
+        Array.prototype.forEach.call(advModal.querySelectorAll('.advice-pick'), function (b) {
+            b.addEventListener('click', function () { insertText(b.getAttribute('data-text')); b.classList.add('added'); });
+        });
+        document.getElementById('adviceAll').addEventListener('click', function () {
+            var lines = [this.getAttribute('data-intro')];
+            Array.prototype.forEach.call(advModal.querySelectorAll('.advice-pick'), function (b, i) {
+                lines.push(b.getAttribute('data-text'));
+            });
+            insertText(lines.join('\n'));
+            Array.prototype.forEach.call(advModal.querySelectorAll('.advice-pick'), function (b) { b.classList.add('added'); });
+            advClose();
+        });
+    }
+
     // Orzu formasi: odatlar (+ qo'shish, ✕ olib tashlash)
     var habitRows = document.getElementById('habitRows');
     var habitTpl = document.getElementById('habitTpl');

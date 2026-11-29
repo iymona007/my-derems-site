@@ -536,3 +536,9 @@ img, video, canvas { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Maslahat */
+.label-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.advice-intro { font-weight: 700; color: var(--gold); margin: 4px 0 8px; }
+.advice-pick .small { display: block; margin-top: 4px; text-align: left; color: var(--muted); font-weight: 400; }
+.advice-text { margin: 6px 0 0; color: var(--text); }

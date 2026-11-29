@@ -19,9 +19,10 @@
     <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
     <a href="{% url 'home' %}" class="logo">✨ DREAMS</a>
 </header>
-<div class="side-overlay" id="sideOverlay"></div>
+
 
 <div class="layout">
+        <div class="side-overlay" id="sideOverlay"></div>
     <aside class="sidebar" id="sidebar">
         <a href="{% url 'home' %}" class="logo">✨ DREAMS</a>
 
@@ -33,6 +34,7 @@
                 <a href="{% url 'habits' %}" class="{% if cur == 'habits' %}active{% endif %}"><span class="ico">✅</span><span>{% t "Odatlar" %}</span></a>
             {% endif %}
             <a href="{% url 'duolar' %}" class="{% if cur == 'duolar' %}active{% endif %}"><span class="ico">🤲</span><span>{% t "Duolar" %}</span></a>
+                <a href="{% url 'advice' %}" class="{% if cur == 'advice' %}active{% endif %}"><span class="ico">💡</span><span>{% t "Maslahat" %}</span></a>
             {% if user.is_authenticated %}
                 <a href="{% url 'mission' %}" class="{% if cur == 'mission' %}active{% endif %}"><span class="ico">🚪</span><span>{% t "Eshik" %}</span></a>
                 <a href="{% url 'bottle_list' %}" class="{% if cur == 'bottle_list' or cur == 'bottle_create' or cur == 'bottle_detail' %}active{% endif %}"><span class="ico">🍾</span><span>{% t "Shishalar" %}</span></a>
@@ -75,6 +77,7 @@
     </aside>
 
     <div class="content">
+        {% if db_ephemeral and user.is_superuser %}<div class="container"><div class="alert alert-error" style="margin:14px 0 0">⚠️ {% t "Diqqat: ma'lumotlar bazasi doimiy emas (SQLite). Foydalanuvchilar va orzular restartdan keyin yo'qoladi. Render'da PostgreSQL ulang." %}</div></div>{% endif %}
         {% if messages %}
         <div class="container messages">
             {% for message in messages %}

@@ -16,6 +16,7 @@ urlpatterns = [
     path('habits/<int:pk>/mark/', views.habit_mark, name='habit_mark'),
 
     path('duolar/', views.duolar, name='duolar'),
+    path('maslahat/', views.advice_page, name='advice'),
     path('duolar/add/', views.dua_add, name='dua_add'),
     path('duolar/<int:pk>/delete/', views.dua_delete, name='dua_delete'),
 

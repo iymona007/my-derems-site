@@ -16,7 +16,10 @@
         <div class="field">
             <div class="label-row">
                 <label for="{{ form.description.id_for_label }}">{% t form.description.label %}</label>
-                <button type="button" class="btn btn-ghost btn-sm" id="openDuas">🤲 {% t "Duolar" %}</button>
+                <span class="label-actions">
+                    <button type="button" class="btn btn-ghost btn-sm" id="openAdvice">💡 {% t "Maslahat" %}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="openDuas">🤲 {% t "Duolar" %}</button>
+                </span>
             </div>
             {{ form.description }}{{ form.description.errors }}
             <label class="check">{{ form.bismillah }} <span>{% t "Bismillah bilan boshlash" %} <small>({% t "ixtiyoriy" %})</small></span></label>
@@ -100,6 +103,31 @@
         <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
         <a href="{% if dream %}{% url 'dream_detail' dream.pk %}{% else %}{% url 'home' %}{% endif %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
     </form>
+</div>
+
+<div class="modal" id="adviceModal" hidden>
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>💡 {% t "Maslahatlar" %}</h3>
+            <button type="button" class="link-button" id="closeAdvice" aria-label="Close">✕</button>
+        </div>
+        <p class="advice-intro">{% t advice_intro %}</p>
+        <p class="hint">{% t "Xohlagan maslahatni bosing — u tavsifga qo'shiladi." %}</p>
+        <div class="modal-list">
+            {% for a in advice %}
+                <button type="button" class="dua-pick advice-pick" data-text="💡 {% t a.title %} — {% t a.text %}">
+                    <b>{{ forloop.counter }}. {% t a.title %}</b><span class="small">{% t a.text %}</span>
+                </button>
+            {% endfor %}
+            <button type="button" class="dua-pick advice-pick" data-text="🤲 {% t advice_dua.title %}&#10;«{{ advice_dua.reading }}»&#10;{% t "Ma'nosi:" %} {% t advice_dua.meaning %}">
+                <b>🤲 {% t advice_dua.title %}</b><span class="small">«{{ advice_dua.reading }}»</span>
+            </button>
+        </div>
+        <div class="actions" style="margin-top:12px">
+            <button type="button" class="btn btn-primary btn-sm" id="adviceAll" data-intro="{% t advice_intro %}">＋ {% t "Hammasini qo'shish" %}</button>
+            <a href="{% url 'advice' %}" class="more" target="_blank" rel="noopener">{% t "Barcha maslahatlar" %} →</a>
+        </div>
+    </div>
 </div>
 
 <div class="modal" id="duaModal" hidden>

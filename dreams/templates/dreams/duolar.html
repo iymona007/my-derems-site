@@ -5,6 +5,7 @@
 <section class="hero">
     <h1>🤲 {% t "Orzulaga yetish uchun duolar" %}</h1>
     <p class="hint">{% t "Harakat bilan birga duo ham orzu sari yo'lni yoritadi." %}</p>
+    <a href="{% url 'advice' %}" class="btn btn-ghost btn-sm">💡 {% t "Maslahatlar" %}</a>
 </section>
 
 {% if user.is_authenticated %}

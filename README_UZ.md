@@ -55,3 +55,14 @@ Yon paneldagi "Til o'rganish" guruhi: Bosh sahifa, Tillar, Ma'lumot qo'shish, So
 
 ## 📱 Moslashuvchan dizayn
 Telefon (320 px dan), planshet va katta ekranlar: menyu ☰ orqali ochiladi, formalar bir ustunga o'tadi, tugmalar barmoq uchun yirik, oynalar telefonda pastdan chiqadi, iPhone "notch" uchun xavfsiz hududlar hisobga olingan.
+
+## 🔐 Ro'yxatdan o'tgan foydalanuvchi qayta kira olmasa (MUHIM)
+1. **Ma'lumotlar bazasi doimiymi?** Render'ning bepul veb-xizmatida disk vaqtinchalik: SQLite fayli har restart, deploy va 15 daqiqa harakatsizlikdan keyingi "uxlash"da o'chib ketadi — foydalanuvchilar, orzular, rasmlar yo'qoladi. Tekshiring: Render → veb-xizmat → **Environment** → `DATABASE_URL` bo'lishi shart. Yo'q bo'lsa: **New → PostgreSQL** yarating, "Internal Database URL" ni nusxalab, veb-xizmatga `DATABASE_URL` nomi bilan qo'shing (yoki `render.yaml` Blueprint'dan foydalaning).
+2. **Free PostgreSQL 30 kundan keyin tugaydi** (yana 14 kun muhlat, keyin o'chiriladi — render.com/docs/free). Doimiy saqlash uchun pullik rejaga o'ting yoki boshqa doimiy Postgres (masalan, Neon/Supabase) ulang. Zaxira: `python manage.py dumpdata --natural-foreign --exclude contenttypes --exclude auth.permission > backup.json`.
+3. Kodda: login endi **katta-kichik harfga va chetdagi bo'sh joyga qaramaydi** (telefon klaviaturasi birinchi harfni katta qiladi). Ro'yxatdan o'tishda xatolar aniq ko'rsatiladi. Render'da SQLite ishlatilsa — build logida ogohlantirish, superuser uchun saytda qizil ogohlantirish chiqadi.
+
+## 📱 Menyu telefon/planshetda bosilmasligi — tuzatildi
+Soyali qoplama (`side-overlay`) yon panel ustida turgan edi: panel xira bo'lib, bosish panelga emas, qoplamaga tushardi. Endi qoplama panel ostida.
+
+## 💡 Maslahat
+Orzu qo'shish formasida **💡 Maslahat** tugmasi (Duolar yonida): 15 ta maslahat + chiroyli duo; bosilsa tavsifga qo'shiladi, "Hammasini qo'shish" ham bor. Alohida sahifa: `/maslahat/` (yon panelda ham). Matnlar: `dreams/advice.py`.

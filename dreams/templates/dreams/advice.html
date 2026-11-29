@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% t "Maslahatlar" %}{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>💡 {% t "Orzuingizga yetish uchun maslahatlar" %}</h1>
+    <p class="hint">{% t advice_intro %}</p>
+</section>
+<div class="duas">
+    {% for a in advice %}
+        <article class="form-box wide dua">
+            <h3>{{ forloop.counter }}. {% t a.title %}</h3>
+            <p class="advice-text">{% t a.text %}</p>
+        </article>
+    {% endfor %}
+    <article class="form-box wide dua">
+        <h3>🤲 {% t advice_dua.title %}</h3>
+        <p><b>{% t "O'qilishi:" %}</b> «{{ advice_dua.reading }}»</p>
+        <p class="dua-meaning"><b>{% t "Ma'nosi:" %}</b> {% t advice_dua.meaning %}</p>
+    </article>
+</div>
+<p class="center">
+    <a href="{% url 'dream_create' %}" class="btn btn-primary">✨ {% t "Orzu qo'shish" %}</a>
+    <a href="{% url 'duolar' %}" class="btn btn-ghost">🤲 {% t "Duolar" %}</a>
+</p>
+{% endblock %}

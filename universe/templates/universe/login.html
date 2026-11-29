@@ -25,7 +25,7 @@
 
         {% if form.errors %}
             <div class="error">
-                {% t "Username yoki parol noto'g'ri." %}
+                {% t "Username yoki parol noto'g'ri. Katta-kichik harf farqsiz, lekin bo'sh joy qo'ymang." %}
             </div>
         {% endif %}
 
@@ -36,7 +36,7 @@
                 <label>{% t "Foydalanuvchi nomi" %}</label>
                 <input type="text" name="username"
                        placeholder="{% t "Username kiriting" %}"
-                       autocomplete="username" required>
+                       autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
             </div>
 
             <div class="field">
