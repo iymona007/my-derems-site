@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Til o'rganish" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<section class="learn-banner">
+    <h1>{% t greeting %}, {% firstof user.profile.name user.username %}! 👋</h1>
+    <p class="hint">{% t "Bugun yangi so'zlar o'rganamizmi?" %}</p>
+</section>
+
+{% if not has_langs %}
+    <div class="form-box empty-box">
+        <div class="big">🌍</div>
+        <p>{% t "Boshlash uchun birinchi tilingizni qo'shing." %}</p>
+        <a class="btn btn-primary" href="{% url 'learn_languages' %}">＋ {% t "Til qo'shish" %}</a>
+    </div>
+{% else %}
+    <div class="feature-grid">
+        <a class="feature" href="{% url 'learn_languages' %}"><span class="f-ico">🌍</span><b>{% t "Tillar" %}</b><span>{% t "Tillarni qo'shing va almashtiring" %}</span></a>
+        <a class="feature" href="{% url 'learn_add' %}"><span class="f-ico">➕</span><b>{% t "Ma'lumot qo'shish" %}</b><span>{% t "So'z, grammatika, qoida, ibora" %}</span></a>
+        <a class="feature" href="{% url 'learn_words' %}"><span class="f-ico">🗂️</span><b>{% t "So'zlarim" %}</b><span class="f-num">{{ n_words }} · ✓ {{ n_learned }}</span></a>
+        <a class="feature" href="{% url 'learn_test' %}"><span class="f-ico">📝</span><b>{% t "Test" %}</b><span class="f-num">{{ n_tests }} {% t "ta test" %}</span></a>
+        <a class="feature" href="{% url 'learn_stickers' %}"><span class="f-ico">🗒️</span><b>{% t "Stickerlar" %}</b><span class="f-num">{{ n_stickers }}</span></a>
+        <a class="feature" href="{% url 'learn_stats' %}"><span class="f-ico">📊</span><b>{% t "Statistika" %}</b><span>{% t "Natijalaringiz va grafiklar" %}</span></a>
+    </div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

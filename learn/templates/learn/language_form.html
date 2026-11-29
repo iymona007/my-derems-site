@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Tilni tahrirlash" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="form-box">
+    <h2>{{ lang_obj.flag }} {% t "Tilni tahrirlash" %}</h2>
+    <form method="post" id="langForm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% include 'learn/_flags.html' %}
+        <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+        <a href="{% url 'learn_language' lang_obj.pk %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

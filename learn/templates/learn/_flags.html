@@ -1,0 +1,15 @@
+{% load dreams_tags %}
+<div class="field">
+    <label for="{{ form.name.id_for_label }}">{% t "Til nomi" %}</label>
+    {{ form.name }}{{ form.name.errors }}
+</div>
+<div class="field">
+    <label>{% t "Bayroqni tanlang" %}</label>
+    <div class="flag-grid" id="flagGrid">
+        {% for emoji, label in flags %}
+            <label class="flag-opt"><input type="radio" name="flag_pick" value="{{ emoji }}" data-name="{{ label }}"{% if form.flag.value == emoji %} checked{% endif %}><span class="flag">{{ emoji }}</span>{% if label %}{{ label }}{% else %}{% t "Boshqa" %}{% endif %}</label>
+        {% endfor %}
+    </div>
+    <label for="{{ form.flag.id_for_label }}">{% t "Yoki o'z bayrog'ingiz (emoji)" %}</label>
+    {{ form.flag }}{{ form.flag.errors }}
+</div>

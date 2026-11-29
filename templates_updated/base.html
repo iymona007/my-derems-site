@@ -3,11 +3,13 @@
 <html lang="{{ lang }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0d1f">
     <title>{% block title %}DREAMS{% endblock %} | DREAMS</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <link rel="stylesheet" href="{% static 'css/universe.css' %}">
     <style id="customBg">{{ custom_css|safe }}</style>
+    {% block head %}{% endblock %}
 </head>
 <body data-theme="{{ theme }}">
 
@@ -36,7 +38,16 @@
                 <a href="{% url 'bottle_list' %}" class="{% if cur == 'bottle_list' or cur == 'bottle_create' or cur == 'bottle_detail' %}active{% endif %}"><span class="ico">🍾</span><span>{% t "Shishalar" %}</span></a>
                 <a href="{% url 'past_list' %}" class="{% if cur == 'past_list' or cur == 'past_add' %}active{% endif %}"><span class="ico">🕰️</span><span>{% t "O'tmish" %}</span></a>
                 <a href="{% url 'album' %}" class="{% if cur == 'album' %}active{% endif %}"><span class="ico">🖼️</span><span>{% t "Albom" %}</span></a>
-                <a href="{% url 'profile' user.username %}" class="{% if cur == 'profile' or cur == 'profile_edit' %}active{% endif %}"><span class="ico">👤</span><span>{% t "Profilim" %}</span></a>
+                <div class="side-label">📚 {% t "Til o'rganish" %}</div>
+                <a href="{% url 'learn_home' %}" class="{% if cur == 'learn_home' or cur == 'learn_language' or cur == 'learn_language_edit' %}active{% endif %}"><span class="ico">🎓</span><span>{% t "Bosh sahifa" %}</span></a>
+                <a href="{% url 'learn_languages' %}" class="{% if cur == 'learn_languages' %}active{% endif %}"><span class="ico">🌍</span><span>{% t "Tillar" %}</span></a>
+                <a href="{% url 'learn_add' %}" class="{% if cur == 'learn_add' or cur == 'learn_add_entry' %}active{% endif %}"><span class="ico">➕</span><span>{% t "Ma'lumot qo'shish" %}</span></a>
+                <a href="{% url 'learn_words' %}" class="{% if cur == 'learn_words' or cur == 'learn_word_edit' or cur == 'learn_notes' or cur == 'learn_note_edit' %}active{% endif %}"><span class="ico">🗂️</span><span>{% t "So'zlarim" %}</span></a>
+                <a href="{% url 'learn_test' %}" class="{% if cur == 'learn_test' or cur == 'learn_test_result' %}active{% endif %}"><span class="ico">📝</span><span>{% t "Test" %}</span></a>
+                <a href="{% url 'learn_stickers' %}" class="{% if cur == 'learn_stickers' or cur == 'learn_sticker_new' or cur == 'learn_sticker_edit' %}active{% endif %}"><span class="ico">🗒️</span><span>{% t "Stickerlar" %}</span></a>
+                <a href="{% url 'learn_stats' %}" class="{% if cur == 'learn_stats' %}active{% endif %}"><span class="ico">📊</span><span>{% t "Statistika" %}</span></a>
+                <div class="side-label">{% t "Hisob" %}</div>
+                <a href="{% url 'profile' user.username %}" class="{% if cur == 'profile' or cur == 'profile_edit' or cur == 'password_change' %}active{% endif %}"><span class="ico">👤</span><span>{% t "Profilim" %}</span></a>
                 <a href="{% url 'settings' %}" class="{% if cur == 'settings' %}active{% endif %}"><span class="ico">⚙️</span><span>{% t "Sozlamalar" %}</span></a>
             {% endif %}
         </nav>
@@ -83,5 +94,6 @@
 </div>
 
 <script src="{% static 'js/main.js' %}"></script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

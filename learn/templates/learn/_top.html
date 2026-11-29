@@ -1,0 +1,31 @@
+{% load dreams_tags %}
+<div class="learn-top">
+    <details class="dd lang-dd">
+        <summary class="dd-btn">
+            {% if learn_active %}<span class="flag">{{ learn_active.flag }}</span><span class="dd-label">{{ learn_active.name }}</span>
+            {% else %}<span class="flag">🌐</span><span class="dd-label">{% t "Til tanlanmagan" %}</span>{% endif %}
+            <span class="caret">▾</span>
+        </summary>
+        <div class="dd-menu">
+            {% for l in learn_languages %}
+                <a href="{% url 'learn_switch' l.pk %}?next={{ request.get_full_path|urlencode }}" class="dd-item{% if learn_active and l.pk == learn_active.pk %} on{% endif %}"><span class="flag">{{ l.flag }}</span> {{ l.name }}</a>
+            {% endfor %}
+            <a href="{% url 'learn_languages' %}" class="dd-item more">＋ {% t "Til qo'shish" %}</a>
+        </div>
+    </details>
+    <div class="learn-top-right">
+        <details class="dd">
+            <summary class="icon-btn bell" aria-label="{% t "Bildirishnomalar" %}">🔔{% if learn_unread %}<b class="badge-dot" id="bellCount">{{ learn_unread }}</b>{% endif %}</summary>
+            <div class="dd-menu dd-right" data-read-url="{% url 'learn_notifications_read' %}">
+                {% for n in learn_notes %}
+                    {% if n.url %}<a href="{{ n.url }}" class="dd-note{% if not n.is_read %} unread{% endif %}">{{ n.text }}<small>{{ n.created_at|date:"d.m.Y H:i" }}</small></a>
+                    {% else %}<div class="dd-note{% if not n.is_read %} unread{% endif %}">{{ n.text }}<small>{{ n.created_at|date:"d.m.Y H:i" }}</small></div>{% endif %}
+                {% empty %}
+                    <p class="small pad">{% t "Bildirishnomalar yo'q." %}</p>
+                {% endfor %}
+                {% if learn_unread %}<button type="button" class="dd-item more" id="markRead">✓ {% t "Hammasini o'qilgan qilish" %}</button>{% endif %}
+            </div>
+        </details>
+        <a href="{% url 'profile' user.username %}" class="top-avatar" title="{{ user.username }}">{% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">{% else %}{{ user.username|slice:":1"|upper }}{% endif %}</a>
+    </div>
+</div>

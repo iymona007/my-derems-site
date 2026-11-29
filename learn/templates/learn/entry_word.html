@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "So'z yodlash" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="form-box wide">
+    <h2>🧠 {% t tag.name %}</h2>
+    <p class="hint">{% t "So'z, tarjima, izoh va misol yozing. Istalgancha kartochka qo'shing." %}</p>
+    <form method="post" id="wordForm">
+        {% csrf_token %}
+        <div class="word-rows" id="wordRows">
+            {% for r in rows %}
+                <div class="word-row{% if forloop.counter in bad %} bad{% endif %}">
+                    <span class="row-no">#<b class="no">{{ forloop.counter }}</b></span>
+                    <button type="button" class="icon-btn row-del" aria-label="{% t "O'chirish" %}">✕</button>
+                    <div class="field"><label>{% t "So'z" %}</label><input type="text" name="word" maxlength="200" value="{{ r.word|default:'' }}" placeholder="{% t "Masalan: Apple" %}"></div>
+                    <div class="field"><label>{% t "Tarjimasi" %}</label><input type="text" name="translation" maxlength="300" value="{{ r.translation|default:'' }}" placeholder="{% t "Masalan: Olma" %}"></div>
+                    <div class="field wide"><label>{% t "Qo'shimcha izoh" %}</label><textarea name="note" rows="2" maxlength="1000">{{ r.note|default:'' }}</textarea></div>
+                    <div class="field wide"><label>{% t "Misol" %}</label><textarea name="example" rows="2" maxlength="1000">{{ r.example|default:'' }}</textarea></div>
+                </div>
+            {% endfor %}
+        </div>
+        <template id="wordTpl">
+            <div class="word-row">
+                <span class="row-no">#<b class="no"></b></span>
+                <button type="button" class="icon-btn row-del" aria-label="{% t "O'chirish" %}">✕</button>
+                <div class="field"><label>{% t "So'z" %}</label><input type="text" name="word" maxlength="200" placeholder="{% t "Masalan: Apple" %}"></div>
+                <div class="field"><label>{% t "Tarjimasi" %}</label><input type="text" name="translation" maxlength="300" placeholder="{% t "Masalan: Olma" %}"></div>
+                <div class="field wide"><label>{% t "Qo'shimcha izoh" %}</label><textarea name="note" rows="2" maxlength="1000"></textarea></div>
+                <div class="field wide"><label>{% t "Misol" %}</label><textarea name="example" rows="2" maxlength="1000"></textarea></div>
+            </div>
+        </template>
+        <div class="actions">
+            <button type="button" class="btn btn-ghost" id="addRow">＋ {% t "Yana kartochka" %}</button>
+            <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+            <a href="{% url 'learn_add' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

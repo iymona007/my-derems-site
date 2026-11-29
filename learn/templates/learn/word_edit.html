@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Kartochkani tahrirlash" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="form-box">
+    <h2>✏️ {% t "Kartochkani tahrirlash" %}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field"><label for="{{ form.word.id_for_label }}">{% t "So'z" %}</label>{{ form.word }}{{ form.word.errors }}</div>
+        <div class="field"><label for="{{ form.translation.id_for_label }}">{% t "Tarjimasi" %}</label>{{ form.translation }}{{ form.translation.errors }}</div>
+        <div class="field"><label for="{{ form.note.id_for_label }}">{% t "Qo'shimcha izoh" %}</label>{{ form.note }}{{ form.note.errors }}</div>
+        <div class="field"><label for="{{ form.example.id_for_label }}">{% t "Misol" %}</label>{{ form.example }}{{ form.example.errors }}</div>
+        <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+        <a href="{% url 'learn_words' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Test" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head"><h2>📝 {% t "Test" %}</h2><p class="hint">{% t "Saqlangan so'zlaringiz asosida bilimingizni sinang." %}</p></div>
+
+{% if n_words == 0 %}
+    <div class="form-box empty-box"><div class="big">🗂️</div><p>{% t "Test uchun avval so'z qo'shing." %}</p>
+        <a href="{% url 'learn_add' %}" class="btn btn-primary">＋ {% t "Ma'lumot qo'shish" %}</a></div>
+{% else %}
+<div class="test-box" id="testApp"
+     data-start-url="{% url 'learn_test_start' %}"
+     data-answer-url="{% url 'learn_test_answer' 0 %}"
+     data-finish-url="{% url 'learn_test_finish' 0 %}"
+     data-t-next="{% t "Keyingisi" %}" data-t-check="{% t "Tekshirish" %}" data-t-finish="{% t "Natijani ko'rish" %}"
+     data-t-correct="{% t "To'g'ri!" %}" data-t-wrong="{% t "Noto'g'ri." %}" data-t-right="{% t "To'g'ri javob:" %}"
+     data-t-placeholder="{% t "Tarjimasini yozing..." %}" data-t-question="{% t "Savol" %}" data-t-score="{% t "Ball" %}"
+     data-t-error="{% t "Xatolik yuz berdi. Qayta urinib ko'ring." %}">
+
+    <section class="form-box" id="testSetup">
+        <h3>{% t "Test rejimi" %}</h3>
+        <div class="seg">
+            <label><input type="radio" name="mode" value="choice"{% if can_choice %} checked{% else %} disabled{% endif %}>
+                <span class="seg-in"><b>🔘 {% t "Variantli test" %}</b><span>{% if can_choice %}{% t "4 ta variantdan to'g'risini tanlang" %}{% else %}{% t "Kamida 4 ta turli so'z kerak" %}{% endif %}</span></span></label>
+            <label><input type="radio" name="mode" value="written"{% if not can_choice %} checked{% endif %}>
+                <span class="seg-in"><b>✍️ {% t "Yozma test" %}</b><span>{% t "Tarjimasini o'zingiz yozing" %}</span></span></label>
+        </div>
+        <div class="two">
+            <div class="field"><label for="tCount">{% t "Savollar soni" %}</label>
+                <select id="tCount">{% for c in counts %}<option value="{{ c }}"{% if c == 10 %} selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="tScope">{% t "So'zlar" %}</label>
+                <select id="tScope"><option value="all">{% t "Hammasi" %} ({{ n_words }})</option><option value="new">{% t "Yodlanmaganlar" %} ({{ n_unlearned }})</option></select></div>
+        </div>
+        <p class="feedback bad" id="setupError" hidden></p>
+        <button type="button" class="btn btn-primary" id="startBtn">▶ {% t "Test boshlash" %}</button>
+    </section>
+
+    <section class="form-box" id="testRun" hidden>
+        <div class="q-meta"><span id="qCount"></span><span id="qScore"></span></div>
+        <div class="q-progress"><i id="qBar"></i></div>
+        <div class="q-word" id="qWord"></div>
+        <div class="opts" id="qOpts" hidden></div>
+        <div class="written" id="qWritten" hidden>
+            <input type="text" id="qInput" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="feedback" id="qFeedback" aria-live="polite"></div>
+        <div class="test-actions"><button type="button" class="btn btn-primary" id="qAction"></button></div>
+    </section>
+</div>
+
+{% if history %}
+    <h3 class="section-title" style="margin-top:26px">{% t "So'nggi testlar" %}</h3>
+    <div class="answer-list">
+        {% for h in history %}
+            <a class="answer-item {% if h.correct == h.total %}ok{% endif %}" href="{% url 'learn_test_result' h.pk %}" style="color:inherit;text-decoration:none">
+                <div><b>{{ h.correct }}/{{ h.total }}</b> · {% if h.mode == 'choice' %}{% t "Variantli" %}{% else %}{% t "Yozma" %}{% endif %}<small>{{ h.created_at|date:"d.m.Y H:i" }}</small></div>
+            </a>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% if n_words %}<script src="{% static 'learn/js/test.js' %}"></script>{% endif %}{% endblock %}

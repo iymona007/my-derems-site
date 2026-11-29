@@ -33,6 +33,7 @@ INSTALLED_APPS = [
 
     'dreams.apps.DreamsConfig',
     'universe.apps.UniverseConfig',
+    'learn.apps.LearnConfig',
 ]
 
 MIDDLEWARE = [
@@ -60,6 +61,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'dreams.context.site_prefs',
+                'learn.context.learn_context',
             ],
         },
     },

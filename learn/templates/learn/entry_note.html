@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% if tag %}{% t tag.name %}{% else %}{% t "Ma'lumot" %}{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="form-box wide">
+    <h2>🏷️ {% if tag %}{% t tag.name %}{% else %}{% t "Ma'lumot" %}{% endif %}{% if editing %} · {% t "Tahrirlash" %}{% endif %}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field"><label for="{{ form.title.id_for_label }}">{% t "Sarlavha" %}</label>{{ form.title }}{{ form.title.errors }}</div>
+        <div class="field"><label for="{{ form.text.id_for_label }}">{% t "Matn" %}</label>{{ form.text }}{{ form.text.errors }}</div>
+        <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+        <a href="{% if editing %}{% url 'learn_notes' %}{% else %}{% url 'learn_add' %}{% endif %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "So'zlarim" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head">
+    <h2>🗂️ {% t "So'zlarim" %} <span class="pill">{{ total }}</span></h2>
+    <div class="actions">
+        <a href="{% url 'learn_add' %}" class="btn btn-primary btn-sm">＋ {% t "Yana kartochka" %}</a>
+        <a href="{% url 'learn_notes' %}" class="btn btn-ghost btn-sm">📒 {% t "Boshqa ma'lumotlar" %}</a>
+        <a href="{% url 'learn_test' %}" class="btn btn-ghost btn-sm">📝 {% t "Test boshlash" %}</a>
+    </div>
+</div>
+<form method="get" class="toolbar">
+    <input type="search" name="q" value="{{ q }}" placeholder="{% t "So'z yoki tarjimani qidiring..." %}">
+    <select name="show" aria-label="{% t "Ko'rsatish" %}">
+        <option value="all"{% if show == 'all' %} selected{% endif %}>{% t "Hammasi" %}</option>
+        <option value="new"{% if show == 'new' %} selected{% endif %}>{% t "Yodlanmaganlar" %}</option>
+        <option value="learned"{% if show == 'learned' %} selected{% endif %}>{% t "Yodlanganlar" %}</option>
+    </select>
+    <select name="sort" aria-label="{% t "Saralash" %}">
+        {% for key, label in sorts %}<option value="{{ key }}"{% if sort == key %} selected{% endif %}>{% t label %}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary btn-sm">{% t "Qidirish" %}</button>
+</form>
+
+{% if page.object_list %}
+    <div class="word-grid">
+        {% for w in page.object_list %}
+            <article class="wcard{% if w.learned %} is-learned{% endif %}">
+                <span class="w-word">{{ w.word }}</span>
+                <span class="w-tr">{{ w.translation }}</span>
+                {% if w.note %}<span class="w-extra">💬 {{ w.note }}</span>{% endif %}
+                {% if w.example %}<span class="w-extra">✍️ <i>{{ w.example }}</i></span>{% endif %}
+                <div class="w-foot">
+                    <span class="w-score">✓ {{ w.correct_count }} · ✗ {{ w.wrong_count }}</span>
+                    <div class="actions">
+                        <form method="post" action="{% url 'learn_word_toggle' w.pk %}" class="inline-form">
+                            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="pill{% if w.learned %} ok{% endif %}" style="cursor:pointer" title="{% t "Yodlangan deb belgilash" %}">{% if w.learned %}✓ {% t "Yodlangan" %}{% else %}○ {% t "Yodladim" %}{% endif %}</button>
+                        </form>
+                        <a href="{% url 'learn_word_edit' w.pk %}" class="btn btn-ghost btn-sm" aria-label="{% t "Tahrirlash" %}">✏️</a>
+                        <form method="post" action="{% url 'learn_word_delete' w.pk %}" class="inline-form" data-confirm="{% t "O'chirilsinmi?" %}">
+                            {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-ghost btn-sm danger" aria-label="{% t "O'chirish" %}">🗑</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    {% if page.has_other_pages %}
+        <div class="pager">
+            {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page.previous_page_number }}">←</a>{% endif %}
+            <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?{% if qs_params %}{{ qs_params }}&{% endif %}page={{ page.next_page_number }}">→</a>{% endif %}
+        </div>
+    {% endif %}
+{% else %}
+    <div class="empty-box"><div class="big">🗂️</div><p>{% if q %}{% t "Hech narsa topilmadi." %}{% else %}{% t "Hali kartochka yo'q." %}{% endif %}</p>
+        <a href="{% url 'learn_add' %}" class="btn btn-primary">＋ {% t "Ma'lumot qo'shish" %}</a></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

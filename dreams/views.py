@@ -5,6 +5,7 @@ import secrets
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
+from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
@@ -12,7 +13,7 @@ from django.http import Http404, JsonResponse
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -709,3 +710,13 @@ def background_remove(request):
         profile.theme = 'night'
     profile.save()
     return set_theme_cookie(JsonResponse({'ok': True, 'theme': profile.theme}), profile.theme)
+
+
+class PasswordChange(auth_views.PasswordChangeView):
+    """Parolni o'zgartirish (Profil → Parolni o'zgartirish)."""
+    template_name = 'registration/password_change.html'
+    success_url = reverse_lazy('profile_edit')
+
+    def form_valid(self, form):
+        messages.success(self.request, T(self.request, "Parol o'zgartirildi."))
+        return super().form_valid(form)

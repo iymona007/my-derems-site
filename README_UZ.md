@@ -41,3 +41,17 @@ Keyin brauzerda http://127.0.0.1:8000 ni oching. Admin uchun: `python manage.py 
 - **Rasmlar:** Render'ning bepul tarifida disk har deploydan keyin tozalanadi, shuning uchun diskdagi rasmlar "singan" bo'lib qolardi. Endi barcha rasmlar (avatar, orzu, xotira, albom) bazada saqlanadi (`dreams/storage.py`) va `/media/...` orqali beriladi. Katta rasmlar (>700 KB) saqlashda 1600 px gacha kichraytiriladi, limit 15 MB. Yangilashdan keyin: `python manage.py migrate` (0006_storedfile). Diskda qolgan eski rasmlar bo'lsa: `python manage.py import_media`. Eslatma: Render'da allaqachon yo'qolgan rasmlarni qayta yuklash kerak.
 - **Rasm fonlari:** Sozlamalarda "Rasm fonlari" bo'limi bor (Dengiz, Tog'lar, Zich o'rmon, Shom, Koinot, Cho'l). Rasm tanlansa, butun sayt fonga qo'yiladi, kartalar, tugmalar va yozuvlar ranglari rasmga moslashadi va saqlanadi. Rasmlar: `dreams/static/img/bg/`. Yangilashdan keyin: `python manage.py migrate` (0007_photo_themes).
 - **O'z rasmini fon qilish:** Sozlamalar → Rang → "📤 Rasm yuklash". Yuklangan rasm fonga qo'yiladi, sayt ranglari (tugmalar, kartalar, yon panel, yozuvlar) rasmning eng yorqin va o'rtacha ranglaridan hosil qilinadi (`dreams/palette.py`). Rasm bazada saqlanadi, "Mening rasmimni o'chirish" bilan olib tashlanadi. JPG/PNG/WEBP, 15 MB gacha. Yangilashdan keyin: `python manage.py migrate` (0008_custom_background).
+
+## 📚 Til o'rganish bo'limi (`learn` ilovasi)
+Yon paneldagi "Til o'rganish" guruhi: Bosh sahifa, Tillar, Ma'lumot qo'shish, So'zlarim, Test, Stickerlar, Statistika.
+- **Tillar:** istalgancha til (bayroq bilan). Har bir tilning so'zlari, ma'lumotlari, testlari, stickerlari va statistikasi alohida. Yuqoridagi menyudan til almashtiriladi.
+- **Ma'lumot qo'shish:** tayyor teglar (So'z yodlash, Grammatika, Qoidalar, Iboralar, Eslatmalar, Shaxsiy ma'lumot) + o'z tegingiz. "So'z yodlash" — "+ Yana kartochka" bilan ko'p kartochka; boshqa teglar — sarlavha + matn.
+- **So'zlarim:** qidirish, saralash, yodlangan deb belgilash, tahrirlash, o'chirish.
+- **Test:** variantli (4 variant, darhol yashil/qizil) va yozma (katta-kichik harf va ortiqcha bo'shliq farqsiz, "olma, olmaxon" kabi bir nechta javob). Natijalar server tomonida tekshiriladi va statistikaga yoziladi.
+- **Stickerlar:** rangli yopishqoq qog'ozlar (7 rang, biroz egilgan). Muharrirda rang yoki o'z rasmingiz, matn, shrift, rang, o'lcham va joy (surib joylashtiriladi) — matn stickerning o'ziga yoziladi, jonli ko'rinadi. Rasmlar bazada saqlanadi.
+- **Statistika:** tillar, yodlangan so'zlar, kartochkalar, stickerlar, testlar, to'g'ri javoblar, o'rganish vaqti + grafiklar.
+- **Bildirishnomalar** (🔔), **parolni o'zgartirish** (Profil → 🔑).
+- Yangilashdan keyin: `python manage.py migrate` (learn.0001). Sinash: `python manage.py test learn`.
+
+## 📱 Moslashuvchan dizayn
+Telefon (320 px dan), planshet va katta ekranlar: menyu ☰ orqali ochiladi, formalar bir ustunga o'tadi, tugmalar barmoq uchun yirik, oynalar telefonda pastdan chiqadi, iPhone "notch" uchun xavfsiz hududlar hisobga olingan.

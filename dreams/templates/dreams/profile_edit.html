@@ -21,6 +21,7 @@
         </div>
         <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
         <a href="{% url 'profile' user.username %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+        <a href="{% url 'password_change' %}" class="btn btn-ghost">🔑 {% t "Parolni o'zgartirish" %}</a>
     </form>
 </div>
 {% endblock %}

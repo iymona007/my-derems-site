@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Ma'lumot qo'shish" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head"><h2>➕ {% t "Ma'lumot qo'shish" %}</h2><p class="hint">{% t "Teg tanlang — mos kiritish oynasi ochiladi." %}</p></div>
+<div class="form-box wide">
+    <div class="tag-list">
+        {% for tag in tags %}
+            <a href="{% url 'learn_add_entry' tag.pk %}" class="tag-btn{% if tag.kind == 'word' %} main{% endif %}">{% if tag.kind == 'word' %}🧠{% else %}🏷️{% endif %} {% t tag.name %}</a>
+        {% endfor %}
+    </div>
+    <form method="post" class="inline-add">
+        {% csrf_token %}
+        {{ form.name }}
+        <button type="submit" class="btn btn-ghost">＋ {% t "Yangi teg yaratish" %}</button>
+    </form>
+    {{ form.name.errors }}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

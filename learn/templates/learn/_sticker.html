@@ -1,0 +1,16 @@
+{% load dreams_tags %}
+<div class="sticky-item">
+    <div class="sticky sticky-{{ s.color }} f-{{ s.font }}{% if s.image %} has-img{% endif %}" tabindex="0" role="button" data-sticky-open
+         style="--tilt:{{ s.tilt }}deg;--fs:{{ s.font_size }};--x:{{ s.text_x }};--y:{{ s.text_y }};--tc:{{ s.text_color }}">
+        {% if s.image %}<div class="sticky-img" style="background-image:url('{{ s.image.url }}')"></div>{% endif %}
+        <div class="sticky-text">{{ s.text }}</div>
+    </div>
+    {% if actions %}
+    <div class="actions" style="justify-content:center;margin-top:12px">
+        <a href="{% url 'learn_sticker_edit' s.pk %}" class="btn btn-ghost btn-sm">✏️</a>
+        <form method="post" action="{% url 'learn_sticker_delete' s.pk %}" class="inline-form" data-confirm="{% t "O'chirilsinmi?" %}">
+            {% csrf_token %}<button class="btn btn-ghost btn-sm danger" aria-label="{% t "O'chirish" %}">🗑</button>
+        </form>
+    </div>
+    {% endif %}
+</div>

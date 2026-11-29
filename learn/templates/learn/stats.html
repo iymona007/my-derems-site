@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Statistika" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head"><h2>📊 {% t "Statistika" %}</h2></div>
+<div class="kpi-grid">
+    <div class="kpi"><span class="k-ico">🌍</span><b>{{ n_langs }}</b><span>{% t "Jami tillar" %}</span></div>
+    <div class="kpi"><span class="k-ico">✅</span><b>{{ n_learned }}</b><span>{% t "Yodlangan so'zlar" %}</span></div>
+    <div class="kpi"><span class="k-ico">🗂️</span><b>{{ n_cards }}</b><span>{% t "Yaratilgan kartochkalar" %}</span></div>
+    <div class="kpi"><span class="k-ico">🗒️</span><b>{{ n_stickers }}</b><span>{% t "Jami stickerlar" %}</span></div>
+    <div class="kpi"><span class="k-ico">📝</span><b>{{ n_tests }}</b><span>{% t "Ishlangan testlar" %}</span></div>
+    <div class="kpi"><span class="k-ico">🎯</span><b>{{ n_correct }}<small>/{{ n_answers }}</small></b><span>{% t "To'g'ri javoblar" %} · {{ accuracy_total }}%</span></div>
+    <div class="kpi"><span class="k-ico">⏱️</span><b>{% if hours %}{{ hours }}{% t "s" %} {% endif %}{{ minutes }}{% t "daq" %}</b><span>{% t "O'rganish davomiyligi" %}</span></div>
+</div>
+
+<div class="chart-grid" id="charts" data-empty="{% t "Ma'lumot hali yo'q" %}" data-unit-min="{% t "daq" %}" data-t-learned="{% t "Yodlangan" %}" data-t-all="{% t "Jami" %}">
+    <div class="chart-card"><h3>🎯 {% t "So'nggi testlar aniqligi (%)" %}</h3><div id="chartAccuracy"></div></div>
+    <div class="chart-card"><h3>⏱️ {% t "Oxirgi 14 kun (daqiqa)" %}</h3><div id="chartStudy"></div></div>
+    <div class="chart-card"><h3>🌍 {% t "Tillar bo'yicha so'zlar" %}</h3><div id="chartLangs"></div></div>
+</div>
+{{ chart_data|json_script:"chart-data" }}
+
+{% if per_lang %}
+    <h3 class="section-title" style="margin-top:24px">{% t "Tillar" %}</h3>
+    <div class="lang-grid">
+        {% for l in per_lang %}
+            <a href="{% url 'learn_language' l.pk %}" class="lang-card"><span class="big-flag">{{ l.flag }}</span><h3>{{ l.name }}</h3>
+                <span class="mini-stats"><span>🗂️ {{ l.n }}</span><span>✅ {{ l.learned }}</span></span></a>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script><script src="{% static 'learn/js/stats.js' %}"></script>{% endblock %}

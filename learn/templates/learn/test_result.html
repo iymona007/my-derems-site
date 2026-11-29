@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Test natijasi" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="test-box">
+    <div class="form-box" style="text-align:center">
+        <h2>🏁 {% t "Test yakunlandi" %}</h2>
+        <div class="result-ring" style="--p:{{ percent }}"><b>{{ percent }}%</b></div>
+        <div class="result-grid">
+            <div class="stat ok"><b>{{ test.correct }}</b><span>{% t "To'g'ri" %}</span></div>
+            <div class="stat bad"><b>{{ test.wrong }}</b><span>{% t "Noto'g'ri" %}</span></div>
+            <div class="stat"><b>{{ test.correct }}/{{ test.total }}</b><span>{% t "Umumiy natija" %}</span></div>
+            <div class="stat"><b>{{ minutes }}:{{ secs|stringformat:"02d" }}</b><span>{% t "Vaqt" %}</span></div>
+        </div>
+        {% if skipped %}<p class="hint">{% t "Javob berilmagan savollar noto'g'ri hisoblandi:" %} {{ skipped }}</p>{% endif %}
+        <div class="actions" style="justify-content:center">
+            <a href="{% url 'learn_test' %}" class="btn btn-primary">🔁 {% t "Qayta test" %}</a>
+            <a href="{% url 'learn_words' %}" class="btn btn-ghost">🗂️ {% t "So'zlarim" %}</a>
+            <a href="{% url 'learn_stats' %}" class="btn btn-ghost">📊 {% t "Statistika" %}</a>
+        </div>
+    </div>
+    <h3 class="section-title">{% t "Javoblar" %}</h3>
+    <div class="answer-list">
+        {% for d in test.details %}
+            <div class="answer-item {% if d.ok %}ok{% elif d.ok is None %}{% else %}bad{% endif %}">
+                <span>{% if d.ok %}✅{% elif d.ok is None %}⏭️{% else %}❌{% endif %}</span>
+                <div><b>{{ d.word }}</b> → {{ d.right }}
+                    {% if d.ok is False %}<small>{% t "Sizning javobingiz:" %} {{ d.answer }}</small>{% endif %}</div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Sticker muharriri" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head"><h2>🗒️ {% if sticker %}{% t "Stickerni tahrirlash" %}{% else %}{% t "Yangi sticker" %}{% endif %}</h2>
+    <p class="hint">{% t "Matn stickerning o'ziga yoziladi. Uni sichqoncha yoki barmoq bilan surib joylashtiring." %}</p></div>
+<form method="post" enctype="multipart/form-data" id="stkForm" class="stk-editor">
+    {% csrf_token %}
+    <div class="stk-preview-wrap">
+        <div class="sticky sticky-{{ form.color.value|default:'yellow' }} f-{{ form.font.value|default:'hand' }}{% if sticker.image %} has-img{% endif %} stk-preview" id="stkPreview"
+             style="--tilt:0deg;--fs:{{ form.font_size.value|default:22 }};--x:{{ form.text_x.value|default:50 }};--y:{{ form.text_y.value|default:50 }};--tc:{{ form.text_color.value|default:'#2b2140' }}">
+            <div class="sticky-img" id="stkImg"{% if sticker.image %} style="background-image:url('{{ sticker.image.url }}')"{% else %} hidden{% endif %}></div>
+            <div class="sticky-text" id="stkText">{{ form.text.value|default:'' }}</div>
+        </div>
+        <p class="stk-hint">↔ {% t "Matnni surib joylashtiring" %}</p>
+    </div>
+
+    <div class="form-box" style="margin:0">
+        {{ form.non_field_errors }}
+        <div class="field">
+            <label>{% t "Sticker rangi" %}</label>
+            <div class="color-picks" id="colorPicks">
+                {% for value, label in colors %}
+                    <label title="{% t label %}"><input type="radio" name="color" value="{{ value }}"{% if form.color.value == value %} checked{% endif %}><span class="cp {{ value }}"></span></label>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="field">
+            <label for="id_image">{% t "Yoki o'z rasmingiz (orqa fon)" %}</label>
+            <input type="file" name="image" id="id_image" accept="image/*">{{ form.image.errors }}
+            {% if sticker.image %}<label class="check"><input type="checkbox" name="remove_image" id="removeImage" value="on"> <span>{% t "Rasmni olib tashlash" %}</span></label>{% endif %}
+        </div>
+        <div class="field">
+            <label for="id_text">{% t "Matn" %}</label>
+            <textarea name="text" id="id_text" rows="3" maxlength="300" placeholder="{% t "Masalan: Good Morning 💜" %}">{{ form.text.value|default:'' }}</textarea>{{ form.text.errors }}
+        </div>
+        <div class="two">
+            <div class="field">
+                <label for="id_font">{% t "Shrift" %}</label>
+                <select name="font" id="id_font">{% for value, label in fonts %}<option value="{{ value }}"{% if form.font.value == value %} selected{% endif %}>{% t label %}</option>{% endfor %}</select>
+            </div>
+            <div class="field">
+                <label for="id_text_color">{% t "Matn rangi" %}</label>
+                <input type="color" name="text_color" id="id_text_color" value="{{ form.text_color.value|default:'#2b2140' }}">{{ form.text_color.errors }}
+            </div>
+        </div>
+        <div class="field">
+            <label for="id_font_size">{% t "Matn o'lchami" %}</label>
+            <div class="range-row"><input type="range" name="font_size" id="id_font_size" min="8" max="48" value="{{ form.font_size.value|default:22 }}"><output id="o_size"></output></div>
+        </div>
+        <div class="two">
+            <div class="field">
+                <label for="id_text_x">{% t "Gorizontal joy" %}</label>
+                <div class="range-row"><input type="range" name="text_x" id="id_text_x" min="0" max="100" value="{{ form.text_x.value|default:50 }}"><output id="o_x"></output></div>
+            </div>
+            <div class="field">
+                <label for="id_text_y">{% t "Vertikal joy" %}</label>
+                <div class="range-row"><input type="range" name="text_y" id="id_text_y" min="0" max="100" value="{{ form.text_y.value|default:50 }}"><output id="o_y"></output></div>
+            </div>
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+            <button type="button" class="btn btn-ghost" id="centerBtn">◎ {% t "Markazga" %}</button>
+            <a href="{% url 'learn_stickers' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+        </div>
+    </div>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script><script src="{% static 'learn/js/sticker.js' %}"></script>{% endblock %}

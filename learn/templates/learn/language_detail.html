@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{{ lang_obj.name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<section class="learn-banner">
+    <h1>{{ lang_obj.flag }} {{ lang_obj.name }}</h1>
+    <div class="actions">
+        <a href="{% url 'learn_language_edit' lang_obj.pk %}" class="btn btn-ghost btn-sm">✏️ {% t "Tahrirlash" %}</a>
+        <form method="post" action="{% url 'learn_language_delete' lang_obj.pk %}" class="inline-form" data-confirm="{% t "Til va uning barcha ma'lumotlari o'chiriladi. Davom etasizmi?" %}">
+            {% csrf_token %}<button class="btn btn-ghost btn-sm danger">🗑 {% t "O'chirish" %}</button>
+        </form>
+    </div>
+</section>
+
+<div class="kpi-grid">
+    <div class="kpi"><span class="k-ico">🗂️</span><b>{{ n_words }}</b><span>{% t "kartochka" %}</span></div>
+    <div class="kpi"><span class="k-ico">✅</span><b>{{ n_learned }}</b><span>{% t "yodlangan" %}</span></div>
+    <div class="kpi"><span class="k-ico">📒</span><b>{{ n_notes }}</b><span>{% t "ma'lumot" %}</span></div>
+    <div class="kpi"><span class="k-ico">🗒️</span><b>{{ n_stickers }}</b><span>{% t "sticker" %}</span></div>
+    <div class="kpi"><span class="k-ico">📝</span><b>{{ n_tests }}</b><span>{% t "ta test" %}</span></div>
+    <div class="kpi"><span class="k-ico">🎯</span><b>{{ accuracy }}%</b><span>{% t "aniqlik" %}</span></div>
+</div>
+
+<div class="actions" style="margin-bottom:22px">
+    <a href="{% url 'learn_add' %}" class="btn btn-primary">＋ {% t "Ma'lumot qo'shish" %}</a>
+    <a href="{% url 'learn_words' %}" class="btn btn-ghost">🗂️ {% t "So'zlarim" %}</a>
+    <a href="{% url 'learn_test' %}" class="btn btn-ghost">📝 {% t "Test boshlash" %}</a>
+    <a href="{% url 'learn_stickers' %}" class="btn btn-ghost">🗒️ {% t "Stickerlar" %}</a>
+</div>
+
+{% if recent_words %}
+    <h3 class="section-title">{% t "So'nggi so'zlar" %}</h3>
+    <div class="word-grid" style="margin-bottom:22px">
+        {% for w in recent_words %}
+            <div class="wcard{% if w.learned %} is-learned{% endif %}"><span class="w-word">{{ w.word }}</span><span class="w-tr">{{ w.translation }}</span></div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% if recent_stickers %}
+    <h3 class="section-title">{% t "So'nggi stickerlar" %}</h3>
+    <div class="sticky-grid">
+        {% for s in recent_stickers %}{% include 'learn/_sticker.html' with s=s %}{% endfor %}
+    </div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

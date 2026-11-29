@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Stickerlar" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head">
+    <h2>🗒️ {% t "Stickerlar" %} <span class="pill">{{ learn_active.flag }} {{ learn_active.name }}</span></h2>
+    <div class="actions"><a href="{% url 'learn_sticker_new' %}" class="btn btn-primary">＋ {% t "Yangi sticker" %}</a></div>
+</div>
+{% if items %}
+    <div class="sticky-grid">
+        {% for s in items %}{% include 'learn/_sticker.html' with s=s actions=True %}{% endfor %}
+    </div>
+{% else %}
+    <div class="empty-box"><div class="big">🗒️</div><p>{% t "Hali sticker yo'q. Birinchisini yarating!" %}</p>
+        <a href="{% url 'learn_sticker_new' %}" class="btn btn-primary">＋ {% t "Yangi sticker" %}</a></div>
+{% endif %}
+<div class="sticky-pop" id="stickyPop" hidden><div id="stickyPopBody"></div><button type="button" class="btn btn-ghost" id="stickyPopClose">✕ {% t "Yopish" %}</button></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}

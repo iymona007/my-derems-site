@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Tillar" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'learn/css/learn.css' %}">{% endblock %}
+{% block content %}
+{% include 'learn/_top.html' %}
+<div class="page-head"><h2>🌍 {% t "Tillarim" %}</h2><p class="hint">{% t "Istalgancha til qo'shing. Har bir tilning so'zlari, testlari va stickerlari alohida saqlanadi." %}</p></div>
+
+<details class="form-box wide dua-add" {% if open_form or not items %}open{% endif %}>
+    <summary>＋ {% t "Til qo'shish" %}</summary>
+    <form method="post" id="langForm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% include 'learn/_flags.html' %}
+        <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+    </form>
+</details>
+
+{% if items %}
+    <div class="lang-grid">
+        {% for l in items %}
+            <a href="{% url 'learn_language' l.pk %}" class="lang-card{% if learn_active and l.pk == learn_active.pk %} on{% endif %}">
+                <span class="big-flag">{{ l.flag }}</span>
+                <h3>{{ l.name }}</h3>
+                <span class="mini-stats"><span>🗂️ {{ l.n_words }}</span><span>🗒️ {{ l.n_stickers }}</span><span>📝 {{ l.n_tests }}</span></span>
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-box"><div class="big">🌍</div><p>{% t "Hali til qo'shilmagan." %}</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'learn/js/learn.js' %}"></script>{% endblock %}
