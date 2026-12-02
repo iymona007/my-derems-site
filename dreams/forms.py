@@ -101,13 +101,26 @@ class SettingsForm(forms.ModelForm):
 class DuaForm(forms.ModelForm):
     class Meta:
         model = Dua
-        fields = ['title', 'arabic', 'reading', 'meaning']
+        fields = ['title', 'purpose', 'category', 'arabic', 'reading', 'meaning', 'source', 'is_public']
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder': 'Duo nomi (ixtiyoriy)', 'maxlength': 120}),
-            'arabic': forms.Textarea(attrs={'rows': 2, 'dir': 'rtl', 'placeholder': 'Arabcha matn (ixtiyoriy)'}),
-            'reading': forms.Textarea(attrs={'rows': 2, 'placeholder': "O'qilishi (ixtiyoriy)"}),
-            'meaning': forms.Textarea(attrs={'rows': 3, 'placeholder': "Ma'nosi yoki duo matni"}),
+            'title': forms.TextInput(attrs={'placeholder': 'Duo nomi', 'maxlength': 120}),
+            'purpose': forms.TextInput(attrs={'placeholder': 'Masalan: Istanbulga borish uchun', 'maxlength': 200}),
+            'arabic': forms.Textarea(attrs={'rows': 3, 'dir': 'rtl', 'placeholder': 'Arabcha matn'}),
+            'reading': forms.Textarea(attrs={'rows': 3, 'placeholder': "O'qilishi (o'zbekcha talaffuzi)"}),
+            'meaning': forms.Textarea(attrs={'rows': 3, 'placeholder': "Duoning ma'nosi"}),
+            'source': forms.TextInput(attrs={'placeholder': 'Manba (ixtiyoriy)', 'maxlength': 200}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['title'].required = True
+        self.fields['purpose'].required = True
+
+    def clean_title(self):
+        return ' '.join(self.cleaned_data['title'].split())
+
+    def clean_purpose(self):
+        return ' '.join(self.cleaned_data['purpose'].split())
 
     def clean(self):
         data = super().clean()

@@ -1,0 +1,50 @@
+{% load dreams_tags %}
+<article class="dua-card" id="dua-{{ d.pk }}" style="--h:{{ d.cat.hue }}">
+    <header class="dua-head">
+        <div class="dua-titles">
+            {% if show_cat %}<a class="dua-cat" href="{% url 'dua_category' d.category %}">{{ d.cat.emoji }} {% t d.cat.name %}</a>{% endif %}
+            <h3 class="dua-title">{% if d.title %}{% t d.title %}{% else %}{% t "Duo" %}{% endif %}</h3>
+        </div>
+        <div class="dua-actions">
+            <button type="button" class="icon-btn dua-copy" data-copied="{% t "Nusxalandi" %}" title="{% t "Nusxalash" %}" aria-label="{% t "Nusxalash" %}">📋</button>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'dua_favorite' d.pk %}" class="fav-form">
+                    {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}#dua-{{ d.pk }}">
+                    <button type="submit" class="icon-btn dua-fav{% if d.pk in fav_ids %} on{% endif %}" aria-pressed="{% if d.pk in fav_ids %}true{% else %}false{% endif %}"
+                            data-t-add="{% t "Sevimlilarga qo'shish" %}" data-t-remove="{% t "Sevimlilardan olib tashlash" %}"
+                            title="{% if d.pk in fav_ids %}{% t "Sevimlilardan olib tashlash" %}{% else %}{% t "Sevimlilarga qo'shish" %}{% endif %}"
+                            aria-label="{% t "Sevimlilarga qo'shish" %}">{% if d.pk in fav_ids %}❤️{% else %}🤍{% endif %}</button>
+                </form>
+            {% else %}
+                <a class="icon-btn dua-fav" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" title="{% t "Sevimlilarga qo'shish" %}" aria-label="{% t "Sevimlilarga qo'shish" %}">🤍</a>
+            {% endif %}
+        </div>
+    </header>
+    {% if d.purpose %}<p class="dua-purpose">🎯 {% if d.user_id %}{{ d.purpose }}{% else %}{% t d.purpose %}{% endif %}</p>{% endif %}
+    {% if d.arabic %}<p class="dua-ar" dir="rtl" lang="ar">{{ d.arabic|linebreaksbr }}</p>{% endif %}
+    {% if d.reading %}<p class="dua-read"><b>{% t "O'qilishi:" %}</b> {{ d.reading|linebreaksbr }}</p>{% endif %}
+    {% if d.meaning %}<p class="dua-mean"><b>{% t "Ma'nosi:" %}</b> {% if d.user_id %}{{ d.meaning|linebreaksbr }}{% else %}{% t d.meaning %}{% endif %}</p>{% endif %}
+    {% if d.source %}<p class="dua-src">📖 <b>{% t "Manba:" %}</b> {% if d.user_id %}{{ d.source }}{% else %}{% t d.source %}{% endif %}</p>{% endif %}
+    {% if d.user_id %}
+        <footer class="dua-foot">
+            {% if d.user_id == user.id %}
+                <span class="pill">{% if d.is_public %}🌍 {% t "Hammaga ochiq" %}{% else %}🔒 {% t "Faqat men" %}{% endif %}</span>
+                <span class="dua-owner-actions">
+                    <a href="{% url 'dua_edit' d.pk %}" class="btn btn-ghost btn-sm">✏️ {% t "Tahrirlash" %}</a>
+                    <form method="post" action="{% url 'dua_delete' d.pk %}" class="inline-form" data-confirm="{% t "Duo o'chirilsinmi?" %}">
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="btn btn-ghost btn-sm danger">🗑 {% t "O'chirish" %}</button>
+                    </form>
+                </span>
+            {% else %}
+                <span class="dua-by">👤 <a href="{% url 'profile' d.user.username %}">@{{ d.user.username }}</a></span>
+                {% if user.is_staff %}
+                    <form method="post" action="{% url 'dua_delete' d.pk %}" class="inline-form" data-confirm="{% t "Duo o'chirilsinmi?" %}">
+                        {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button class="btn btn-ghost btn-sm danger">🗑</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        </footer>
+    {% endif %}
+</article>

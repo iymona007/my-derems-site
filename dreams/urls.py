@@ -18,7 +18,11 @@ urlpatterns = [
     path('duolar/', views.duolar, name='duolar'),
     path('maslahat/', views.advice_page, name='advice'),
     path('duolar/add/', views.dua_add, name='dua_add'),
+    path('duolar/favorites/', views.dua_favorites, name='dua_favorites'),
+    path('duolar/<int:pk>/edit/', views.dua_edit, name='dua_edit'),
     path('duolar/<int:pk>/delete/', views.dua_delete, name='dua_delete'),
+    path('duolar/<int:pk>/favorite/', views.dua_favorite, name='dua_favorite'),
+    path('duolar/<slug:cat>/', views.dua_category, name='dua_category'),
 
     path('past/', views.past_list, name='past_list'),
     path('past/new/', views.past_add, name='past_add'),

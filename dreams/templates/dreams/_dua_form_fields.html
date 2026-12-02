@@ -1,0 +1,30 @@
+{% load dreams_tags %}
+{{ form.non_field_errors }}
+<div class="field">
+    <label for="id_title">{% t "Duo nomi" %} *</label>
+    {{ form.title }}{{ form.title.errors }}
+</div>
+<div class="field dua-purpose-field">
+    <label for="id_purpose">🎯 {% t "Qaysi maqsad uchun?" %} *</label>
+    {{ form.purpose }}
+    <span class="small">{% t "Duo nima uchun ekanini o'zingiz yozing. Masalan: «Ilmimni ziyoda qilish uchun»." %}</span>
+    {{ form.purpose.errors }}
+</div>
+<div class="field">
+    <label for="id_category">{% t "Kategoriya" %} *</label>
+    <select name="category" id="id_category">
+        {% for c in categories %}<option value="{{ c.slug }}"{% if form.category.value == c.slug %} selected{% endif %}>{{ c.emoji }} {% t c.name %}</option>{% endfor %}
+    </select>
+    {{ form.category.errors }}
+</div>
+<div class="field"><label for="id_arabic">{% t "Arabcha duo" %}</label>{{ form.arabic }}{{ form.arabic.errors }}</div>
+<div class="field"><label for="id_reading">{% t "O'zbekcha talaffuzi" %}</label>{{ form.reading }}{{ form.reading.errors }}</div>
+<div class="field"><label for="id_meaning">{% t "Duoning ma'nosi" %}</label>{{ form.meaning }}{{ form.meaning.errors }}</div>
+<div class="field"><label for="id_source">{% t "Duo manbasi" %}</label>{{ form.source }}{{ form.source.errors }}</div>
+<label class="check">{{ form.is_public }} <span>🌍 {% t "Boshqalar ham ko'rsin" %}</span></label>
+<span class="small">{% t "Belgilanmasa, duo faqat sizga ko'rinadi." %}</span>
+<p class="actions" style="margin-top:14px">
+    <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+    {% if cancel_toggle %}<button type="button" class="btn btn-ghost" id="duaAddCancel">{% t "Bekor qilish" %}</button>
+    {% else %}<a href="{% url 'duolar' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>{% endif %}
+</p>

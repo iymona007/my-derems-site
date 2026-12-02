@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% if dua %}{% t "Duoni tahrirlash" %}{% else %}{% t "Yangi duo" %}{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/duas.css' %}">{% endblock %}
+{% block content %}
+<div class="form-box wide">
+    <h2>{% if dua %}✏️ {% t "Duoni tahrirlash" %}{% else %}＋ {% t "Yangi duo" %}{% endif %}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% include 'dreams/_dua_form_fields.html' %}
+    </form>
+</div>
+{% endblock %}

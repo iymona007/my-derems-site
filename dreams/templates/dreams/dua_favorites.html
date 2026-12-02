@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Sevimli duolar" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/duas.css' %}">{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>❤️ {% t "Sevimli duolar" %}</h1>
+    <p class="hint">{% t "Saqlab qo'ygan duolaringiz shu yerda." %}</p>
+</section>
+{% url 'dua_favorites' as search_action %}
+{% include 'dreams/_dua_toolbar.html' with search_action=search_action %}
+<div class="dua-list" data-favorites="1">
+    {% for d in items %}{% include 'dreams/_dua_card.html' with d=d show_cat=True %}
+    {% empty %}<div class="empty-box" id="favEmpty"><div class="big">🤍</div><p>{% if q %}{% t "Hech narsa topilmadi." %}{% else %}{% t "Hali sevimli duo yo'q. Duo kartochkasidagi 🤍 tugmasini bosing." %}{% endif %}</p>
+        <a href="{% url 'duolar' %}" class="btn btn-primary">🤲 {% t "Duolar" %}</a></div>
+    {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/duas.js' %}"></script>{% endblock %}

@@ -1,0 +1,25 @@
+{% load dreams_tags %}
+<div class="dua-toolbar">
+    <form method="get" action="{{ search_action }}" class="dua-search" role="search">
+        <input type="search" name="q" value="{{ q }}" placeholder="{% t "Duo, maqsad yoki so'z bo'yicha qidiring..." %}" aria-label="{% t "Qidirish" %}">
+        <button class="btn btn-primary" type="submit">🔍<span class="lbl"> {% t "Qidirish" %}</span></button>
+    </form>
+    <div class="dua-toolbar-actions">
+        {% if user.is_authenticated %}
+            <a class="btn btn-primary" id="duaAddToggle" href="{% url 'dua_add' %}{% if cat %}?cat={{ cat.slug }}{% endif %}">＋ {% t "Duo qo'shish" %}</a>
+        {% else %}
+            <a class="btn btn-primary" href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}">＋ {% t "Duo qo'shish" %}</a>
+        {% endif %}
+        <a class="btn btn-ghost" href="{% url 'dua_favorites' %}">❤️ {% t "Sevimlilar" %} <span class="pill" id="favCount"{% if not fav_total %} hidden{% endif %}>{{ fav_total }}</span></a>
+        <a class="btn btn-ghost" href="{% url 'advice' %}">💡 {% t "Maslahatlar" %}</a>
+    </div>
+</div>
+{% if user.is_authenticated %}
+    <section class="form-box wide dua-add-panel" id="duaAddPanel" hidden>
+        <h2>＋ {% t "Yangi duo" %}</h2>
+        <form method="post" action="{% url 'dua_add' %}">
+            {% csrf_token %}
+            {% include 'dreams/_dua_form_fields.html' with cancel_toggle=True %}
+        </form>
+    </section>
+{% endif %}

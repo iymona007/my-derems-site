@@ -54,3 +54,122 @@ class AdviceTests(TestCase):
         self.assertContains(resp, 'id="openAdvice"')
         self.assertContains(resp, 'id="adviceModal"')
         self.assertContains(resp, 'Tavakkul qilish')
+
+
+class DuaPageTests(TestCase):
+    def setUp(self):
+        from .models import Dua
+        self.Dua = Dua
+        self.user = User.objects.create_user('ali', password='Str0ng-pass-93')
+        self.other = User.objects.create_user('vali', password='Str0ng-pass-93')
+        self.client.login(username='ali', password='Str0ng-pass-93')
+
+    def payload(self, **kw):
+        data = {'title': 'Ilm duosi', 'purpose': 'Ilmimni ziyoda qilish uchun', 'category': 'ilm',
+                'arabic': 'رَبِّ زِدْنِي عِلْمًا', 'reading': "Robbi zidniy 'ilma", 'meaning': 'Robbim, ilmimni ziyoda qil',
+                'source': ''}
+        data.update(kw)
+        return data
+
+    def test_main_page_has_all_12_categories_and_presets(self):
+        from .duas import CATEGORIES, PRESETS
+        resp = self.client.get(reverse('duolar'))
+        self.assertEqual(resp.status_code, 200)
+        for slug, emoji, name, hue in CATEGORIES:
+            self.assertContains(resp, reverse('dua_category', args=[slug]))
+        self.assertEqual(self.Dua.objects.filter(key__isnull=False).count(), len(PRESETS))
+
+    def test_each_category_page_lists_its_duas(self):
+        from .duas import CATEGORIES, PRESETS
+        for slug, *_ in CATEGORIES:
+            resp = self.client.get(reverse('dua_category', args=[slug]))
+            self.assertEqual(resp.status_code, 200, slug)
+            for p in PRESETS:
+                if p['category'] == slug and p['arabic']:
+                    self.assertContains(resp, p['reading'][:20])
+        self.assertEqual(self.client.get('/duolar/yoq-kategoriya/').status_code, 404)
+
+    def test_required_fields_and_purpose(self):
+        resp = self.client.post(reverse('dua_add'), self.payload(purpose=''))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.Dua.objects.filter(user=self.user).count(), 0)
+        resp = self.client.post(reverse('dua_add'), self.payload(title=''))
+        self.assertEqual(self.Dua.objects.filter(user=self.user).count(), 0)
+        resp = self.client.post(reverse('dua_add'), self.payload(arabic='', reading='', meaning=''))
+        self.assertEqual(self.Dua.objects.filter(user=self.user).count(), 0)
+
+    def test_added_dua_appears_in_chosen_category_and_survives_reload(self):
+        resp = self.client.post(reverse('dua_add'), self.payload())
+        dua = self.Dua.objects.get(user=self.user)
+        self.assertRedirects(resp, f"{reverse('dua_category', args=['ilm'])}#dua-{dua.pk}", fetch_redirect_response=False)
+        for _ in range(2):  # sahifa yangilanganda ham turadi
+            page = self.client.get(reverse('dua_category', args=['ilm']))
+            self.assertContains(page, 'Ilmimni ziyoda qilish uchun')
+        self.assertNotContains(self.client.get(reverse('dua_category', args=['rizq'])), 'Ilmimni ziyoda qilish uchun')
+
+    def test_private_by_default_and_public_when_chosen(self):
+        self.client.post(reverse('dua_add'), self.payload(purpose='DCP kasalligidan shifo topish uchun', category='sogayish'))
+        self.client.logout()
+        self.client.login(username='vali', password='Str0ng-pass-93')
+        self.assertNotContains(self.client.get(reverse('dua_category', args=['sogayish'])), 'DCP kasalligidan')
+        self.client.logout()
+        self.client.login(username='ali', password='Str0ng-pass-93')
+        self.client.post(reverse('dua_add'), self.payload(purpose='Ommaviy maqsad', category='ilm', is_public='on'))
+        self.client.logout()
+        self.client.login(username='vali', password='Str0ng-pass-93')
+        self.assertContains(self.client.get(reverse('dua_category', args=['ilm'])), 'Ommaviy maqsad')
+
+    def test_edit_and_delete_only_own(self):
+        self.client.post(reverse('dua_add'), self.payload())
+        dua = self.Dua.objects.get(user=self.user)
+        self.client.post(reverse('dua_edit', args=[dua.pk]), self.payload(purpose='Yangi maqsad', category='orzu'))
+        dua.refresh_from_db()
+        self.assertEqual((dua.purpose, dua.category), ('Yangi maqsad', 'orzu'))
+        self.client.logout()
+        self.client.login(username='vali', password='Str0ng-pass-93')
+        self.assertEqual(self.client.get(reverse('dua_edit', args=[dua.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse('dua_delete', args=[dua.pk])).status_code, 404)
+        self.client.logout()
+        self.client.login(username='ali', password='Str0ng-pass-93')
+        self.client.post(reverse('dua_delete', args=[dua.pk]))
+        self.assertFalse(self.Dua.objects.filter(pk=dua.pk).exists())
+
+    def test_presets_cannot_be_edited_or_deleted(self):
+        self.client.get(reverse('duolar'))
+        preset = self.Dua.objects.filter(key__isnull=False).first()
+        self.assertEqual(self.client.get(reverse('dua_edit', args=[preset.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse('dua_delete', args=[preset.pk])).status_code, 404)
+
+    def test_favorites_toggle_and_page(self):
+        self.client.get(reverse('duolar'))
+        preset = self.Dua.objects.filter(key='kursiy').get()
+        r = self.client.post(reverse('dua_favorite', args=[preset.pk]), HTTP_X_REQUESTED_WITH='fetch').json()
+        self.assertEqual((r['favorite'], r['total']), (True, 1))
+        self.assertContains(self.client.get(reverse('dua_favorites')), 'Oyatul Kursiy')
+        r = self.client.post(reverse('dua_favorite', args=[preset.pk]), HTTP_X_REQUESTED_WITH='fetch').json()
+        self.assertEqual((r['favorite'], r['total']), (False, 0))
+        self.assertNotContains(self.client.get(reverse('dua_favorites')), 'Oyatul Kursiy')
+
+    def test_cannot_favorite_someone_elses_private_dua(self):
+        self.client.post(reverse('dua_add'), self.payload())
+        dua = self.Dua.objects.get(user=self.user)
+        self.client.logout()
+        self.client.login(username='vali', password='Str0ng-pass-93')
+        self.assertEqual(self.client.post(reverse('dua_favorite', args=[dua.pk])).status_code, 404)
+
+    def test_search_across_fields_and_apostrophes(self):
+        r = self.client.get(reverse('duolar'), {'q': 'shifo'})
+        self.assertContains(r, 'Shifo duosi')
+        r = self.client.get(reverse('duolar'), {'q': "o'zga shifo"})  # ASCII apostrof, matnda ‘ bor
+        self.assertContains(r, 'Shifo duosi')
+        r = self.client.get(reverse('duolar'), {'q': 'zzzxxx'})
+        self.assertContains(r, 'ta natija')
+        r = self.client.get(reverse('dua_category', args=['rizq']), {'q': 'halol'})
+        self.assertContains(r, 'Halol rizq duosi')
+        self.assertNotContains(r, 'Muso alayhissalomning')
+
+    def test_anonymous_can_read_but_not_add(self):
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('duolar')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('dua_add')).status_code, 302)
+        self.assertEqual(self.client.get(reverse('dua_favorites')).status_code, 302)

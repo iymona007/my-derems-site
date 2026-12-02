@@ -2,9 +2,11 @@ import datetime
 
 from django.conf import settings
 from django.db import models
+
 from django.urls import reverse
 
 from .choices import CATEGORIES, LANGUAGES, MOODS, PAST_KINDS, STAGES, THEMES, VISIBILITY
+from .duas import CATEGORY_CHOICES, CATEGORY_MAP
 
 
 class Profile(models.Model):
@@ -75,12 +77,17 @@ class Comment(models.Model):
 
 
 class Dua(models.Model):
-    """Foydalanuvchilar qo'shgan duolar."""
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='duas')
-    title = models.CharField('Sarlavha', max_length=120, blank=True)
+    """Duolar: oldindan tayyorlari (user=None, key bor) va foydalanuvchilar qo'shganlari."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='duas', null=True, blank=True)
+    key = models.CharField(max_length=40, unique=True, null=True, blank=True)
+    title = models.CharField('Duo nomi', max_length=120, blank=True)
+    category = models.CharField('Kategoriya', max_length=12, choices=CATEGORY_CHOICES, default='orzu')
+    purpose = models.CharField('Qaysi maqsad uchun?', max_length=200, blank=True)
     arabic = models.TextField('Arabcha matn', blank=True)
     reading = models.TextField("O'qilishi", blank=True)
     meaning = models.TextField("Ma'nosi / matni", blank=True)
+    source = models.CharField('Manba', max_length=200, blank=True)
+    is_public = models.BooleanField('Boshqalar ham ko‘rsin', default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -88,6 +95,21 @@ class Dua(models.Model):
 
     def __str__(self):
         return self.title or f'Duo #{self.pk}'
+
+    @property
+    def cat(self):
+        return CATEGORY_MAP.get(self.category, CATEGORY_MAP['orzu'])
+
+
+class DuaFavorite(models.Model):
+    """Foydalanuvchining sevimli duolari."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='dua_favorites')
+    dua = models.ForeignKey(Dua, on_delete=models.CASCADE, related_name='favorites')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('user', 'dua')
+        ordering = ['-created_at']
 
 
 class PastEntry(models.Model):

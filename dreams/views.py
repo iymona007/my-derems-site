@@ -22,14 +22,15 @@ from django.views.decorators.http import require_POST
 from universe.services import XP_ACHIEVED, XP_NEW_DREAM, award, today_mission
 
 from .choices import CATEGORIES, MOODS, STAGES
-from .duas import DUAS
+from .dua_seed import ensure_presets
+from .duas import CATEGORIES, CATEGORY_MAP, DUAS
 from .forms import DreamForm, DuaForm, PastForm, ProfileForm, SettingsForm, UploadForm
 from PIL import Image
 
 from .i18n import VALID_LANGS, VALID_THEMES, get_prefs, render, tr
 from .advice import ADVICE, ADVICE_DUA, ADVICE_INTRO
 from .palette import custom_theme_css, extract_palette
-from .models import Comment, Dream, DreamImage, Dua, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
+from .models import Comment, Dream, DreamImage, Dua, DuaFavorite, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
 from .quotes import QUOTES
 
 logger = logging.getLogger(__name__)
@@ -140,7 +141,7 @@ def picker_duas(request):
             'text': dua_text(request, d.get('arabic', ''), T(request, d.get('reading', '')) if d.get('reading') else '',
                              T(request, d.get('meaning', ''))),
         })
-    for d in Dua.objects.all()[:200]:
+    for d in visible_duas(request).filter(user__isnull=False)[:200]:
         items.append({
             'title': d.title or T(request, 'Duo'),
             'arabic': d.arabic,
@@ -362,39 +363,150 @@ def advice_page(request):
     return render(request, 'dreams/advice.html', advice_context())
 
 
-def duolar_context(form=None):
-    return {
-        'duas': DUAS,
-        'user_duas': Dua.objects.select_related('user'),
-        'form': form or DuaForm(),
-    }
+APOSTROPHES = ("'", '‘', '’', 'ʻ', '`')
+
+
+def visible_duas(request):
+    """Tayyor duolar + hammaga ochiq duolar + foydalanuvchining o'zinikilari."""
+    ensure_presets()
+    cond = Q(user__isnull=True) | Q(is_public=True)
+    if request.user.is_authenticated:
+        cond |= Q(user=request.user)
+    return Dua.objects.filter(cond).select_related('user')
+
+
+def search_duas(qs, query):
+    """Har bir so'z (apostrof turlariga qaramay) nom, maqsad, matn, talaffuz, ma'no yoki manbadan topilishi kerak."""
+    for word in query.split()[:6]:
+        variants = {word}
+        if any(a in word for a in APOSTROPHES):
+            for a in APOSTROPHES:
+                variants.add(''.join(a if c in APOSTROPHES else c for c in word))
+        cond = Q()
+        for v in variants:
+            for f in ('title', 'purpose', 'arabic', 'reading', 'meaning', 'source'):
+                cond |= Q(**{f + '__icontains': v})
+        qs = qs.filter(cond)
+    return qs
+
+
+def sort_duas(items):
+    """Tayyor duolar avval (qo'shilgan tartibida), keyin foydalanuvchilarniki (yangisi birinchi)."""
+    return sorted(items, key=lambda d: (d.user_id is not None, d.pk if d.user_id is None else -d.pk))
+
+
+def fav_ids_for(request):
+    if not request.user.is_authenticated:
+        return set()
+    return set(DuaFavorite.objects.filter(user=request.user).values_list('dua_id', flat=True))
+
+
+def dua_base_context(request, counts=None):
+    fav = fav_ids_for(request)
+    cats = [dict(CATEGORY_MAP[slug], count=(counts or {}).get(slug, 0)) for slug, *_ in CATEGORIES]
+    return {'categories': cats, 'fav_ids': fav, 'fav_total': len(fav)}
+
+
+def category_counts(qs):
+    return {r['category']: r['n'] for r in qs.order_by().values('category').annotate(n=Count('id'))}
 
 
 def duolar(request):
-    return render(request, 'dreams/duolar.html', duolar_context())
+    qs = visible_duas(request)
+    ctx = dua_base_context(request, category_counts(qs))
+    q = (request.GET.get('q') or '').strip()
+    ctx.update({'q': q, 'form': DuaForm(initial={'category': 'orzu'}), 'total': qs.count()})
+    if q:
+        ctx['results'] = sort_duas(search_duas(qs, q))
+    return render(request, 'dreams/duolar.html', ctx)
+
+
+def dua_category(request, cat):
+    if cat not in CATEGORY_MAP:
+        raise Http404
+    qs = visible_duas(request)
+    ctx = dua_base_context(request, category_counts(qs))
+    q = (request.GET.get('q') or '').strip()
+    items = qs.filter(category=cat)
+    if q:
+        items = search_duas(items, q)
+    ctx.update({'cat': CATEGORY_MAP[cat], 'items': sort_duas(items), 'q': q,
+                'form': DuaForm(initial={'category': cat})})
+    return render(request, 'dreams/dua_category.html', ctx)
 
 
 @login_required
-@require_POST
+def dua_favorites(request):
+    order = list(DuaFavorite.objects.filter(user=request.user).values_list('dua_id', flat=True))
+    q = (request.GET.get('q') or '').strip()
+    qs = visible_duas(request).filter(id__in=order)
+    if q:
+        qs = search_duas(qs, q)
+    by_id = {d.pk: d for d in qs}
+    ctx = dua_base_context(request)
+    ctx.update({'items': [by_id[i] for i in order if i in by_id], 'q': q})
+    return render(request, 'dreams/dua_favorites.html', ctx)
+
+
+def _dua_form_page(request, form, dua=None):
+    ctx = dua_base_context(request)
+    ctx.update({'form': form, 'dua': dua})
+    return render(request, 'dreams/dua_form.html', ctx)
+
+
+@login_required
 def dua_add(request):
-    form = DuaForm(request.POST)
-    if form.is_valid():
+    ensure_presets()
+    cat = request.GET.get('cat')
+    form = DuaForm(request.POST or None, initial={'category': cat if cat in CATEGORY_MAP else 'orzu'})
+    if request.method == 'POST' and form.is_valid():
         dua = form.save(commit=False)
         dua.user = request.user
         dua.save()
         messages.success(request, T(request, "Duo qo'shildi. Rahmat! 🤲"))
-        return redirect('duolar')
-    return render(request, 'dreams/duolar.html', duolar_context(form))
+        return redirect(f"{reverse('dua_category', args=[dua.category])}#dua-{dua.pk}")
+    return _dua_form_page(request, form)
+
+
+@login_required
+def dua_edit(request, pk):
+    dua = get_object_or_404(Dua, pk=pk, user=request.user)
+    form = DuaForm(request.POST or None, instance=dua)
+    if request.method == 'POST' and form.is_valid():
+        dua = form.save()
+        messages.success(request, T(request, "Saqlandi."))
+        return redirect(f"{reverse('dua_category', args=[dua.category])}#dua-{dua.pk}")
+    return _dua_form_page(request, form, dua)
 
 
 @login_required
 @require_POST
 def dua_delete(request, pk):
-    dua = get_object_or_404(Dua, pk=pk)
+    dua = get_object_or_404(Dua, pk=pk, user__isnull=False)
     if request.user.id != dua.user_id and not request.user.is_staff:
         raise Http404
+    category = dua.category
     dua.delete()
     messages.success(request, T(request, "Duo o'chirildi."))
+    target = request.POST.get('next') or ''
+    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        return redirect(target)
+    return redirect('dua_category', cat=category)
+
+
+@login_required
+@require_POST
+def dua_favorite(request, pk):
+    dua = get_object_or_404(visible_duas(request), pk=pk)
+    fav, created = DuaFavorite.objects.get_or_create(user=request.user, dua=dua)
+    if not created:
+        fav.delete()
+    if request.headers.get('X-Requested-With') == 'fetch':
+        return JsonResponse({'ok': True, 'favorite': created,
+                             'total': DuaFavorite.objects.filter(user=request.user).count()})
+    target = request.POST.get('next') or ''
+    if target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+        return redirect(target)
     return redirect('duolar')
 
 

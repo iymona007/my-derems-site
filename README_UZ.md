@@ -66,3 +66,11 @@ Soyali qoplama (`side-overlay`) yon panel ustida turgan edi: panel xira bo'lib, 
 
 ## 💡 Maslahat
 Orzu qo'shish formasida **💡 Maslahat** tugmasi (Duolar yonida): 15 ta maslahat + chiroyli duo; bosilsa tavsifga qo'shiladi, "Hammasini qo'shish" ham bor. Alohida sahifa: `/maslahat/` (yon panelda ham). Matnlar: `dreams/advice.py`.
+
+## 🤲 Duolar sahifasi (yangilandi)
+- **12 kategoriya** (Sog‘ayish, Rizq, Ilm, Orzu, Qalb xotirjamligi, Iymon, Oila, Nikoh, Tavba, Himoya, Baxt, Oxirat) — har biri alohida kartochka; bosilsa shu kategoriyadagi duolar ochiladi. Yuqorida kategoriyalar bo‘yicha filter va qidiruv bor.
+- **Duo kartochkasi:** nomi → arabcha matni → o‘zbekcha talaffuzi → ma’nosi → manbasi; 📋 nusxalash va 🤍 sevimlilarga qo‘shish tugmalari. **Sevimlilar** alohida sahifada (`/duolar/favorites/`).
+- **＋ Duo qo‘shish:** nomi, **«Qaysi maqsad uchun?» (majburiy, alohida maydon)**, kategoriya, arabcha, talaffuz, ma’no, manba. Saqlansa duo tanlangan kategoriyada paydo bo‘ladi; o‘zingiz qo‘shgan duoni tahrirlash/o‘chirish mumkin. Duo sukut bo‘yicha **faqat o‘zingizga ko‘rinadi** (maqsad shaxsiy bo‘lishi mumkin); «Boshqalar ham ko‘rsin» belgilansa hammaga ochiladi.
+- **Tayyor duolar:** 26 ta (Qur’on oyatlari va sahih hadislar; manba har birida ko‘rsatilgan). Ular `dreams/duas.py` da; `python manage.py seed_duas` bazani yangilaydi (build.sh buni o‘zi bajaradi).
+- Yangilashdan keyin: `python manage.py migrate` (0009_dua_categories). Sinash: `python manage.py test dreams`.
+- ⚠️ Arabcha matn, talaffuz va ma’nolarni nashrdan oldin ishonchli manba (mus’haf, «Hisnul Muslim») yoki ustoz bilan solishtirib chiqing.

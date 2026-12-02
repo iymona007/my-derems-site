@@ -1,0 +1,83 @@
+/* ===== Duolar sahifasi (saytning mavjud ranglari va o'zgaruvchilari bilan) ===== */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.dua-toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 4px 0 18px; }
+.dua-search { display: flex; gap: 8px; flex: 1 1 320px; min-width: 0; margin: 0; }
+.dua-search input { flex: 1; min-width: 0; }
+.dua-toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.dua-add-panel { margin-bottom: 20px; animation: rise .3s ease both; }
+.dua-add-panel[hidden] { display: none; }
+.dua-purpose-field input { border-color: var(--lavender-400); }
+
+/* Kategoriya kartochkalari */
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 14px; }
+.cat-card { --h: 270; position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px 18px; border-radius: 20px; overflow: hidden;
+    color: var(--text); text-decoration: none; border: 1px solid var(--border);
+    background: linear-gradient(135deg, hsla(var(--h), 70%, 60%, .22), var(--card) 72%);
+    transition: transform .25s, box-shadow .25s, border-color .25s; animation: rise .5s ease both; }
+.cat-card::after { content: ""; position: absolute; right: -34px; top: -34px; width: 120px; height: 120px; border-radius: 50%;
+    background: hsla(var(--h), 80%, 65%, .16); transition: transform .4s; pointer-events: none; }
+.cat-card:hover, .cat-card:focus-visible { transform: translateY(-5px); border-color: hsla(var(--h), 70%, 65%, .85);
+    box-shadow: 0 16px 36px hsla(var(--h), 70%, 50%, .25); text-decoration: none; }
+.cat-card:hover::after { transform: scale(1.4); }
+.cat-grid .cat-card:nth-child(2) { animation-delay: .04s; } .cat-grid .cat-card:nth-child(3) { animation-delay: .08s; }
+.cat-grid .cat-card:nth-child(4) { animation-delay: .12s; } .cat-grid .cat-card:nth-child(5) { animation-delay: .16s; }
+.cat-grid .cat-card:nth-child(6) { animation-delay: .2s; } .cat-grid .cat-card:nth-child(n+7) { animation-delay: .24s; }
+.cat-emoji { font-size: 2.4rem; line-height: 1; }
+.cat-name { font-weight: 700; font-size: 1.05rem; line-height: 1.3; position: relative; z-index: 1; }
+.cat-count { color: var(--muted); font-size: .85rem; position: relative; z-index: 1; }
+
+.cat-banner { --h: 270; display: flex; align-items: center; gap: 16px; padding: 22px; margin-bottom: 14px; border-radius: 22px; border: 1px solid var(--border);
+    background: linear-gradient(120deg, hsla(var(--h), 70%, 60%, .28), var(--card)); animation: rise .4s ease both; }
+.cat-banner h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.cat-banner .cat-emoji { font-size: 3rem; }
+.dchips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 12px; scrollbar-width: thin; }
+.dchip { --h: 270; flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--card); color: var(--text); text-decoration: none; font-size: .9rem; transition: .2s; }
+.dchip small { color: var(--muted); }
+.dchip:hover { border-color: hsla(var(--h), 70%, 65%, .9); text-decoration: none; transform: translateY(-2px); }
+.dchip.on { background: linear-gradient(110deg, var(--accent-a), var(--accent-b)); border-color: transparent; color: #fff; }
+.dchip.on small { color: rgba(255, 255, 255, .8); }
+
+/* Duo kartochkasi */
+.dua-list { display: grid; gap: 16px; max-width: 860px; margin: 0 auto; }
+.dua-card { --h: 270; position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 20px; min-width: 0; overflow-wrap: anywhere;
+    border: 1px solid var(--border); background: linear-gradient(160deg, hsla(var(--h), 70%, 60%, .12), var(--card) 45%);
+    transition: transform .25s, box-shadow .25s, border-color .25s; animation: rise .45s ease both; scroll-margin-top: 80px; }
+.dua-card:hover { transform: translateY(-3px); border-color: hsla(var(--h), 70%, 65%, .7); box-shadow: 0 14px 34px hsla(var(--h), 70%, 50%, .18); }
+.dua-card:target { border-color: var(--lavender-500); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .45); }
+.dua-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dua-titles { min-width: 0; }
+.dua-title { margin: 2px 0 0; font-size: 1.2rem; line-height: 1.3; }
+.dua-cat { display: inline-block; font-size: .78rem; color: var(--muted); text-decoration: none; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--lavender-50); }
+.dua-cat:hover { color: var(--text); text-decoration: none; }
+.dua-actions { display: flex; gap: 8px; flex: none; }
+.dua-actions form { margin: 0; }
+.dua-actions .icon-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; transition: transform .2s, background .2s, border-color .2s; }
+.dua-actions .icon-btn:hover { transform: translateY(-2px) scale(1.06); }
+.dua-fav.on { border-color: #f43f5e; background: rgba(244, 63, 94, .15); animation: pulse .35s ease; }
+.dua-copy.done { border-color: #22c55e; background: rgba(34, 197, 94, .18); }
+@keyframes pulse { 40% { transform: scale(1.25); } }
+.dua-purpose { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--lavender-50); border: 1px solid var(--border); color: var(--text); font-size: .92rem; }
+.dua-card .dua-ar { margin: 4px 0; font-size: clamp(1.4rem, 4.6vw, 2rem); line-height: 2.1; color: var(--gold); text-align: right; font-family: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", "Scheherazade New", serif; }
+.dua-read, .dua-mean, .dua-src { margin: 0; line-height: 1.65; }
+.dua-read { color: var(--text); font-style: italic; }
+.dua-mean { color: var(--text); }
+.dua-src { color: var(--muted); font-size: .88rem; }
+.dua-read b, .dua-mean b, .dua-src b { font-style: normal; color: var(--lavender-400); }
+.dua-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--border); }
+.dua-owner-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dua-by { color: var(--muted); font-size: .88rem; }
+.dua-card.removing { opacity: 0; transform: scale(.97); transition: .3s; }
+
+@media (max-width: 600px) {
+    .dua-search .lbl { display: none; }
+    .dua-toolbar-actions { width: 100%; }
+    .dua-toolbar-actions .btn { flex: 1 1 auto; justify-content: center; text-align: center; }
+    .cat-banner { padding: 16px; }
+    .cat-banner h1 { font-size: 1.2rem; }
+    .cat-banner .cat-emoji { font-size: 2.3rem; }
+    .dua-card { padding: 16px; border-radius: 16px; }
+    .dua-title { font-size: 1.08rem; }
+    .cat-card { padding: 18px 16px; }
+}
