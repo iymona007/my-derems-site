@@ -78,6 +78,12 @@ DATABASES = {
     )
 }
 
+DATABASES = {
+    'default': dj_database_url.config(
+        default='sqlite:///db.sqlite3'
+    )
+}
+
 AUTHENTICATION_BACKENDS = ['dreams.auth.CaseInsensitiveModelBackend']
 
 AUTH_PASSWORD_VALIDATORS = [

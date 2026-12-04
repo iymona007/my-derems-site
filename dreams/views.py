@@ -2,7 +2,7 @@ import datetime
 import io
 import logging
 import secrets
-
+from .dua_seed import ensure_presets
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth import views as auth_views
@@ -20,9 +20,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from universe.services import XP_ACHIEVED, XP_NEW_DREAM, award, today_mission
-
-from .choices import CATEGORIES, MOODS, STAGES
-from .dua_seed import ensure_presets
+from .choices import CATEGORIES as DREAM_CATEGORIES, MOODS, STAGES
+from .duas import CATEGORIES, CATEGORY_MAP, DUAS
 from .duas import CATEGORIES, CATEGORY_MAP, DUAS
 from .forms import DreamForm, DuaForm, PastForm, ProfileForm, SettingsForm, UploadForm
 from PIL import Image
@@ -194,18 +193,28 @@ def feed(request):
     if custom:
         qs = qs.filter(custom_category__iexact=custom)
 
+
     selected = {}
-    for field, choices in (('category', CATEGORIES), ('stage', STAGES), ('mood', MOODS)):
+    for field, choices in (('category', DREAM_CATEGORIES), ('stage', STAGES), ('mood', MOODS)):
         value = request.GET.get(field, '')
-        if value in dict(choices):
+        valid_values = [
+            choice[0]
+            for choice in choices
+            if isinstance(choice, (tuple, list)) and len(choice) >= 2
+        ]
+
+        if value in valid_values:
             qs = qs.filter(**{field: value})
         else:
             value = ''
+
         selected[field] = value
 
     dreams, qs_str = paginate(request, qs)
     filtered = bool(q or custom or selected['category'] or selected['stage'] or selected['mood'])
     extra = home_extras() if (not filtered and dreams.number == 1) else {}
+    print("CATEGORIES:", CATEGORIES)
+    print("EXTRA KEYS:", extra.keys())
     return render(request, 'dreams/feed.html', {
         **extra,
         'dreams': dreams,
@@ -214,7 +223,7 @@ def feed(request):
         'custom': custom,
         'filtered': filtered,
         'categories': CATEGORIES,
-        'stages': STAGES,
+        'categories': DREAM_CATEGORIES,
         'moods': MOODS,
         'custom_chips': custom_chips(),
         'category': selected['category'],
