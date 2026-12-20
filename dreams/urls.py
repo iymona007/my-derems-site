@@ -15,6 +15,11 @@ urlpatterns = [
     path('habits/', views.habits_page, name='habits'),
     path('habits/<int:pk>/mark/', views.habit_mark, name='habit_mark'),
 
+    path('shukurlar/', views.gratitude_list, name='gratitude_list'),
+    path('shukurlar/add/', views.gratitude_add, name='gratitude_add'),
+    path('shukurlar/<int:pk>/edit/', views.gratitude_edit, name='gratitude_edit'),
+    path('shukurlar/<int:pk>/delete/', views.gratitude_delete, name='gratitude_delete'),
+
     path('duolar/', views.duolar, name='duolar'),
     path('maslahat/', views.advice_page, name='advice'),
     path('duolar/add/', views.dua_add, name='dua_add'),

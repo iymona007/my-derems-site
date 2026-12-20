@@ -2,6 +2,7 @@ import datetime
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from django.urls import reverse
 
@@ -199,3 +200,27 @@ class StoredFile(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Gratitude(models.Model):
+    """Shukurlar: xohlagancha matn va rasm, aniq yil-oy-kun-soat bilan (faqat egasiga ko'rinadi)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='gratitudes')
+    title = models.CharField('Sarlavha', max_length=120, blank=True)
+    text = models.TextField('Matn', blank=True)
+    happened_at = models.DateTimeField('Sana va vaqt', default=timezone.now)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-happened_at', '-id']
+
+    def __str__(self):
+        return self.title or (self.text[:40] if self.text else f'Shukr #{self.pk}')
+
+
+class GratitudeImage(models.Model):
+    gratitude = models.ForeignKey(Gratitude, on_delete=models.CASCADE, related_name='images')
+    image = models.ImageField(upload_to='gratitude/')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['id']

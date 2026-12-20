@@ -24,13 +24,13 @@ from universe.services import XP_ACHIEVED, XP_NEW_DREAM, award, today_mission
 from .choices import CATEGORIES, MOODS, STAGES
 from .dua_seed import ensure_presets
 from .duas import CATEGORIES, CATEGORY_MAP, DUAS
-from .forms import DreamForm, DuaForm, PastForm, ProfileForm, SettingsForm, UploadForm
+from .forms import DreamForm, DuaForm, GratitudeForm, PastForm, ProfileForm, SettingsForm, UploadForm
 from PIL import Image
 
 from .i18n import VALID_LANGS, VALID_THEMES, get_prefs, render, tr
 from .advice import ADVICE, ADVICE_DUA, ADVICE_INTRO
 from .palette import custom_theme_css, extract_palette
-from .models import Comment, Dream, DreamImage, Dua, DuaFavorite, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
+from .models import Comment, Dream, DreamImage, Dua, DuaFavorite, Gratitude, GratitudeImage, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
 from .quotes import QUOTES
 
 logger = logging.getLogger(__name__)
@@ -373,6 +373,21 @@ def visible_duas(request):
     if request.user.is_authenticated:
         cond |= Q(user=request.user)
     return Dua.objects.filter(cond).select_related('user')
+
+
+def _text_search(qs, query, fields):
+    """Har bir so'z (apostrof turlariga qaramay) ko'rsatilgan maydonlardan birida topilishi kerak."""
+    for word in query.split()[:6]:
+        variants = {word}
+        if any(a in word for a in APOSTROPHES):
+            for a in APOSTROPHES:
+                variants.add(''.join(a if c in APOSTROPHES else c for c in word))
+        cond = Q()
+        for v in variants:
+            for f in fields:
+                cond |= Q(**{f + '__icontains': v})
+        qs = qs.filter(cond)
+    return qs
 
 
 def search_duas(qs, query):
@@ -841,3 +856,110 @@ class PasswordChange(auth_views.PasswordChangeView):
     def form_valid(self, form):
         messages.success(self.request, T(self.request, "Parol o'zgartirildi."))
         return super().form_valid(form)
+
+
+# ---------- Shukurlar ----------
+MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr']
+
+
+def _int_or_none(value, lo, hi):
+    try:
+        n = int(value)
+    except (TypeError, ValueError):
+        return None
+    return n if lo <= n <= hi else None
+
+
+@login_required
+def gratitude_list(request):
+    base = Gratitude.objects.filter(user=request.user)
+    qs = base.prefetch_related('images')
+    q = (request.GET.get('q') or '').strip()
+    year = _int_or_none(request.GET.get('year'), 1900, 2200)
+    month = _int_or_none(request.GET.get('month'), 1, 12)
+    if q:
+        qs = _text_search(qs, q, ('title', 'text'))
+    if year:
+        qs = qs.filter(happened_at__year=year)
+    if month:
+        qs = qs.filter(happened_at__month=month)
+    page, qs_str = paginate(request, qs, per_page=20)
+    groups = []
+    for g in page.object_list:
+        dt = timezone.localtime(g.happened_at)
+        key = (dt.year, dt.month)
+        if not groups or groups[-1]['key'] != key:
+            groups.append({'key': key, 'year': dt.year, 'month': MONTHS[dt.month - 1], 'entries': []})
+        groups[-1]['entries'].append(g)
+    years = sorted({d.year for d in base.datetimes('happened_at', 'year')}, reverse=True)
+    return render(request, 'dreams/gratitude_list.html', {
+        'groups': groups, 'page': page, 'qs_str': qs_str, 'q': q, 'year': year, 'month': month, 'years': years,
+        'months': list(enumerate(MONTHS, 1)), 'total': base.count(), 'shown': page.paginator.count,
+    })
+
+
+def _combine(cd):
+    return timezone.make_aware(datetime.datetime.combine(cd['date'], cd['time']))
+
+
+def _save_gratitude_images(gratitude, files):
+    for f in files:
+        GratitudeImage.objects.create(gratitude=gratitude, image=f)
+
+
+@login_required
+def gratitude_add(request):
+    now = timezone.localtime()
+    form = GratitudeForm(request.POST or None, request.FILES or None,
+                         initial={'date': now.date(), 'time': now.strftime('%H:%M')})
+    if request.method == 'POST' and form.is_valid():
+        cd = form.cleaned_data
+        try:
+            with transaction.atomic():
+                g = Gratitude.objects.create(user=request.user, title=cd['title'], text=cd['text'], happened_at=_combine(cd))
+                _save_gratitude_images(g, cd['images'])
+        except Exception:
+            logger.exception('Shukrni saqlashda xato')
+            messages.error(request, T(request, "Saqlanmadi. Qayta urinib ko'ring."))
+            return render(request, 'dreams/gratitude_form.html', {'form': form, 'gratitude': None})
+        messages.success(request, T(request, "Alhamdulillah! Shukr saqlandi 🌼"))
+        return redirect('gratitude_list')
+    return render(request, 'dreams/gratitude_form.html', {'form': form, 'gratitude': None})
+
+
+@login_required
+def gratitude_edit(request, pk):
+    g = get_object_or_404(Gratitude, pk=pk, user=request.user)
+    removing = {int(x) for x in request.POST.getlist('remove_image') if x.isdigit()} if request.method == 'POST' else set()
+    existing = g.images.exclude(pk__in=removing).count()
+    local = timezone.localtime(g.happened_at)
+    form = GratitudeForm(request.POST or None, request.FILES or None, existing_count=existing,
+                         initial={'title': g.title, 'text': g.text, 'date': local.date(), 'time': local.strftime('%H:%M')})
+    if request.method == 'POST' and form.is_valid():
+        cd = form.cleaned_data
+        try:
+            with transaction.atomic():
+                g.title, g.text, g.happened_at = cd['title'], cd['text'], _combine(cd)
+                g.save()
+                for img in g.images.filter(pk__in=removing):
+                    img.image.delete(save=False)
+                    img.delete()
+                _save_gratitude_images(g, cd['images'])
+        except Exception:
+            logger.exception('Shukrni yangilashda xato')
+            messages.error(request, T(request, "Saqlanmadi. Qayta urinib ko'ring."))
+            return render(request, 'dreams/gratitude_form.html', {'form': form, 'gratitude': g})
+        messages.success(request, T(request, "Saqlandi."))
+        return redirect('gratitude_list')
+    return render(request, 'dreams/gratitude_form.html', {'form': form, 'gratitude': g})
+
+
+@login_required
+@require_POST
+def gratitude_delete(request, pk):
+    g = get_object_or_404(Gratitude, pk=pk, user=request.user)
+    for img in g.images.all():
+        img.image.delete(save=False)
+    g.delete()
+    messages.success(request, T(request, "O'chirildi."))
+    return redirect('gratitude_list')

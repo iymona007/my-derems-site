@@ -74,3 +74,6 @@ Orzu qo'shish formasida **💡 Maslahat** tugmasi (Duolar yonida): 15 ta maslaha
 - **Tayyor duolar:** 26 ta (Qur’on oyatlari va sahih hadislar; manba har birida ko‘rsatilgan). Ular `dreams/duas.py` da; `python manage.py seed_duas` bazani yangilaydi (build.sh buni o‘zi bajaradi).
 - Yangilashdan keyin: `python manage.py migrate` (0009_dua_categories). Sinash: `python manage.py test dreams`.
 - ⚠️ Arabcha matn, talaffuz va ma’nolarni nashrdan oldin ishonchli manba (mus’haf, «Hisnul Muslim») yoki ustoz bilan solishtirib chiqing.
+
+## 🌼 Shukurlar
+Yon panelda **🌼 Shukurlar** (O‘tmish ostida). Nimaga shukr qilganingizni yozib boring: **xohlagancha uzun matn**, **xohlagancha rasm** (bir necha marta tanlash mumkin, tanlanganlarni ko‘rib, keraksizini olib tashlash mumkin) va **aniq sana va soat** (yil-oy-kun, soat:daqiqa; "Hozirgi vaqt" tugmasi bor). Yozuvlar yil va oy bo‘yicha guruhlanadi, yil/oy bo‘yicha filter va qidiruv bor; tahrirlash (rasmni olib tashlash/qo‘shish, vaqtni o‘zgartirish) va o‘chirish mumkin. Shukurlar **faqat egasiga ko‘rinadi**. Rasmlar bazada saqlanadi. Yangilashdan keyin: `python manage.py migrate` (0010_gratitude). Sinash: `python manage.py test dreams`.

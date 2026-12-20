@@ -39,6 +39,7 @@
                 <a href="{% url 'mission' %}" class="{% if cur == 'mission' %}active{% endif %}"><span class="ico">🚪</span><span>{% t "Eshik" %}</span></a>
                 <a href="{% url 'bottle_list' %}" class="{% if cur == 'bottle_list' or cur == 'bottle_create' or cur == 'bottle_detail' %}active{% endif %}"><span class="ico">🍾</span><span>{% t "Shishalar" %}</span></a>
                 <a href="{% url 'past_list' %}" class="{% if cur == 'past_list' or cur == 'past_add' %}active{% endif %}"><span class="ico">🕰️</span><span>{% t "O'tmish" %}</span></a>
+                <a href="{% url 'gratitude_list' %}" class="{% if cur == 'gratitude_list' or cur == 'gratitude_add' or cur == 'gratitude_edit' %}active{% endif %}"><span class="ico">🌼</span><span>{% t "Shukurlar" %}</span></a>
                 <a href="{% url 'album' %}" class="{% if cur == 'album' %}active{% endif %}"><span class="ico">🖼️</span><span>{% t "Albom" %}</span></a>
                 <div class="side-label">📚 {% t "Til o'rganish" %}</div>
                 <a href="{% url 'learn_home' %}" class="{% if cur == 'learn_home' or cur == 'learn_language' or cur == 'learn_language_edit' %}active{% endif %}"><span class="ico">🎓</span><span>{% t "Bosh sahifa" %}</span></a>

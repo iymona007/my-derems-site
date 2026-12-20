@@ -173,3 +173,101 @@ class DuaPageTests(TestCase):
         self.assertEqual(self.client.get(reverse('duolar')).status_code, 200)
         self.assertEqual(self.client.get(reverse('dua_add')).status_code, 302)
         self.assertEqual(self.client.get(reverse('dua_favorites')).status_code, 302)
+
+
+PNG_1PX = (b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89'
+           b'\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7\x9a\xa0\xa0\x00\x00\x00\x00IEND\xaeB`\x82')
+
+
+class GratitudeTests(TestCase):
+    def setUp(self):
+        from .models import Gratitude
+        self.Gratitude = Gratitude
+        self.user = User.objects.create_user('ali', password='Str0ng-pass-93')
+        self.other = User.objects.create_user('vali', password='Str0ng-pass-93')
+        self.client.login(username='ali', password='Str0ng-pass-93')
+
+    def img(self, name='a.png'):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        return SimpleUploadedFile(name, PNG_1PX, content_type='image/png')
+
+    def data(self, **kw):
+        d = {'title': 'Sog‘lik uchun', 'text': 'Alhamdulillah', 'date': '2026-03-15', 'time': '07:45'}
+        d.update(kw)
+        return d
+
+    def test_login_required(self):
+        self.client.logout()
+        for name in ('gratitude_list', 'gratitude_add'):
+            self.assertEqual(self.client.get(reverse(name)).status_code, 302)
+
+    def test_add_with_many_pictures_and_exact_datetime(self):
+        resp = self.client.post(reverse('gratitude_add'), {**self.data(), 'images': [self.img(f'{i}.png') for i in range(15)]})
+        self.assertRedirects(resp, reverse('gratitude_list'))
+        g = self.Gratitude.objects.get(user=self.user)
+        self.assertEqual(g.images.count(), 15)
+        from django.utils import timezone
+        local = timezone.localtime(g.happened_at)
+        self.assertEqual((local.year, local.month, local.day, local.hour, local.minute), (2026, 3, 15, 7, 45))
+        page = self.client.get(reverse('gratitude_list'))
+        self.assertContains(page, '15.03.2026')
+        self.assertContains(page, '07:45')
+        self.assertContains(page, 'Mart')
+
+    def test_unlimited_text_length(self):
+        long_text = 'Shukr. ' * 5000
+        self.client.post(reverse('gratitude_add'), self.data(text=long_text))
+        self.assertEqual(len(self.Gratitude.objects.get().text), len(long_text))
+
+    def test_needs_text_or_picture(self):
+        resp = self.client.post(reverse('gratitude_add'), self.data(title='', text=''))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.Gratitude.objects.count(), 0)
+        self.client.post(reverse('gratitude_add'), {**self.data(title='', text=''), 'images': [self.img()]})
+        self.assertEqual(self.Gratitude.objects.count(), 1)
+
+    def test_invalid_date_time_rejected(self):
+        resp = self.client.post(reverse('gratitude_add'), self.data(date='2026-13-45', time='25:99'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self.Gratitude.objects.count(), 0)
+
+    def test_filters_by_year_month_and_search(self):
+        for date, text in [('2025-01-10', 'Yanvar shukri'), ('2026-03-15', 'Mart shukri'), ('2026-04-02', 'Aprel shukri')]:
+            self.client.post(reverse('gratitude_add'), self.data(date=date, text=text))
+        r = self.client.get(reverse('gratitude_list'), {'year': 2026})
+        self.assertContains(r, 'Mart shukri'); self.assertContains(r, 'Aprel shukri'); self.assertNotContains(r, 'Yanvar shukri')
+        r = self.client.get(reverse('gratitude_list'), {'year': 2026, 'month': 4})
+        self.assertContains(r, 'Aprel shukri'); self.assertNotContains(r, 'Mart shukri')
+        r = self.client.get(reverse('gratitude_list'), {'q': 'yanvar'})
+        self.assertContains(r, 'Yanvar shukri'); self.assertNotContains(r, 'Mart shukri')
+        content = self.client.get(reverse('gratitude_list')).content.decode()
+        self.assertLess(content.index('Aprel shukri'), content.index('Mart shukri'))  # yangisi tepada
+
+    def test_edit_changes_time_removes_and_adds_pictures(self):
+        self.client.post(reverse('gratitude_add'), {**self.data(), 'images': [self.img('1.png'), self.img('2.png')]})
+        g = self.Gratitude.objects.get()
+        first = g.images.first()
+        resp = self.client.post(reverse('gratitude_edit', args=[g.pk]), {
+            **self.data(text='Yangilandi', date='2026-05-01', time='21:10'), 'remove_image': [first.pk], 'images': [self.img('3.png')]})
+        self.assertRedirects(resp, reverse('gratitude_list'))
+        g.refresh_from_db()
+        self.assertEqual(g.text, 'Yangilandi')
+        self.assertEqual(g.images.count(), 2)
+        self.assertFalse(g.images.filter(pk=first.pk).exists())
+        from django.utils import timezone
+        self.assertEqual((timezone.localtime(g.happened_at).month, timezone.localtime(g.happened_at).hour), (5, 21))
+
+    def test_privacy_between_users(self):
+        self.client.post(reverse('gratitude_add'), self.data(text='Faqat men ko‘raman'))
+        g = self.Gratitude.objects.get()
+        self.client.logout()
+        self.client.login(username='vali', password='Str0ng-pass-93')
+        self.assertNotContains(self.client.get(reverse('gratitude_list')), 'Faqat men')
+        self.assertEqual(self.client.get(reverse('gratitude_edit', args=[g.pk])).status_code, 404)
+        self.assertEqual(self.client.post(reverse('gratitude_delete', args=[g.pk])).status_code, 404)
+
+    def test_delete(self):
+        self.client.post(reverse('gratitude_add'), {**self.data(), 'images': [self.img()]})
+        g = self.Gratitude.objects.get()
+        self.client.post(reverse('gratitude_delete', args=[g.pk]))
+        self.assertFalse(self.Gratitude.objects.exists())

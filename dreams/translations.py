@@ -745,3 +745,31 @@ _DUA_TR = [
 ]
 for _uz, _en, _ru in _DUA_TR:
     TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+# ---------- Shukurlar ----------
+_SHUKR = [
+    ("Shukurlar", "Gratitude", "Благодарности"),
+    ("Nimaga shukr qildingiz? Matn va rasmlar bilan, aniq sana va vaqti bilan yozib boring.", "What are you grateful for? Write it down with text and pictures, with the exact date and time.", "За что вы благодарны? Записывайте с текстом и фото, с точной датой и временем."),
+    ("Yangi shukr", "New gratitude", "Новая благодарность"),
+    ("Shukrni tahrirlash", "Edit gratitude", "Редактировать благодарность"),
+    ("Shukurlar ichidan qidiring...", "Search your gratitude entries...", "Поиск по благодарностям..."),
+    ("Barcha yillar", "All years", "Все годы"),
+    ("Oy", "Month", "Месяц"),
+    ("Barcha oylar", "All months", "Все месяцы"),
+    ("ta shukr", "entries", "записей"),
+    ("Hali shukr yozilmagan. Bugun nimaga shukr qilasiz?", "No gratitude written yet. What are you grateful for today?", "Пока нет записей. За что вы благодарны сегодня?"),
+    ("Shukr matni", "Gratitude text", "Текст благодарности"),
+    ("Xohlagancha uzun yozishingiz mumkin.", "You can write as much as you like.", "Можно писать сколько угодно."),
+    ("Sana (yil, oy, kun)", "Date (year, month, day)", "Дата (год, месяц, день)"),
+    ("Vaqt (soat, daqiqa)", "Time (hour, minute)", "Время (час, минута)"),
+    ("Hozirgi vaqt", "Current time", "Текущее время"),
+    ("Xohlagancha rasm qo'shing (bir necha marta tanlash mumkin).", "Add as many pictures as you like (you can pick several times).", "Добавляйте сколько угодно фото (можно выбирать несколько раз)."),
+    ("Yanvar", "January", "Январь"), ("Fevral", "February", "Февраль"), ("Mart", "March", "Март"), ("Aprel", "April", "Апрель"),
+    ("May", "May", "Май"), ("Iyun", "June", "Июнь"), ("Iyul", "July", "Июль"), ("Avgust", "August", "Август"),
+    ("Sentabr", "September", "Сентябрь"), ("Oktabr", "October", "Октябрь"), ("Noyabr", "November", "Ноябрь"), ("Dekabr", "December", "Декабрь"),
+    ("Alhamdulillah! Shukr saqlandi 🌼", "Alhamdulillah! Gratitude saved 🌼", "Альхамдулиллях! Благодарность сохранена 🌼"),
+    ("Saqlanmadi. Qayta urinib ko'ring.", "Could not be saved. Please try again.", "Не удалось сохранить. Попробуйте ещё раз."),
+    ("Nimaga shukr qilyapsiz? Xohlagancha yozing...", "What are you grateful for? Write as much as you like...", "За что вы благодарны? Пишите сколько угодно..."),
+]
+for _uz, _en, _ru in _SHUKR:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})

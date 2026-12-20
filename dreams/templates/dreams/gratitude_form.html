@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% if gratitude %}{% t "Shukrni tahrirlash" %}{% else %}{% t "Yangi shukr" %}{% endif %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/gratitude.css' %}">{% endblock %}
+{% block content %}
+<div class="form-box wide">
+    <h2>{% if gratitude %}✏️ {% t "Shukrni tahrirlash" %}{% else %}🌼 {% t "Yangi shukr" %}{% endif %}</h2>
+    <form method="post" enctype="multipart/form-data" id="gForm">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="field"><label for="id_title">{% t "Sarlavha" %}</label>{{ form.title }}{{ form.title.errors }}</div>
+        <div class="field">
+            <label for="id_text">{% t "Shukr matni" %}</label>
+            {{ form.text }}{{ form.text.errors }}
+            <span class="small">{% t "Xohlagancha uzun yozishingiz mumkin." %}</span>
+        </div>
+        <div class="row">
+            <div class="field"><label for="id_date">📅 {% t "Sana (yil, oy, kun)" %}</label>{{ form.date }}{{ form.date.errors }}</div>
+            <div class="field"><label for="id_time">🕐 {% t "Vaqt (soat, daqiqa)" %}</label>{{ form.time }}{{ form.time.errors }}</div>
+        </div>
+        <p><button type="button" class="btn btn-ghost btn-sm" id="gNow">⏱ {% t "Hozirgi vaqt" %}</button></p>
+
+        {% if gratitude and gratitude.images.all %}
+            <div class="field">
+                <label>🖼 {% t "Mavjud rasmlar" %}</label>
+                <div class="g-existing">
+                    {% for img in gratitude.images.all %}
+                        <label class="g-thumb"><img src="{{ img.image.url }}" alt=""><input type="checkbox" name="remove_image" value="{{ img.pk }}"><span>🗑 {% t "O'chirish" %}</span></label>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+        <div class="field">
+            <label for="id_images">🖼 {% t "Rasmlar" %}</label>
+            {{ form.images }}{{ form.images.errors }}
+            <div id="gPreview" class="g-existing"></div>
+            <span class="small">{% t "Xohlagancha rasm qo'shing (bir necha marta tanlash mumkin)." %}</span>
+        </div>
+        <button type="submit" class="btn btn-primary">{% t "Saqlash" %}</button>
+        <a href="{% url 'gratitude_list' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/gratitude.js' %}"></script>{% endblock %}

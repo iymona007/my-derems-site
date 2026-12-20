@@ -1,0 +1,26 @@
+/* ===== Shukurlar ===== */
+.g-filter { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 8px; }
+.g-filter input[type=search] { flex: 2 1 220px; width: auto; min-width: 0; }
+.g-filter select { flex: 1 1 140px; width: auto; min-width: 0; }
+.g-count { text-align: center; color: var(--muted); margin: 0 0 8px; }
+.g-group { margin: 26px 0 10px; font-size: 1.1rem; color: var(--lavender-400); text-align: center; }
+.g-card { animation: rise .4s ease both; transition: transform .25s, box-shadow .25s, border-color .25s; scroll-margin-top: 80px; }
+.g-card:hover { transform: translateY(-2px); border-color: var(--lavender-400); }
+.g-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.g-when { display: flex; gap: 6px; flex-wrap: wrap; }
+.g-actions { display: flex; gap: 6px; align-items: center; }
+.g-actions form { margin: 0; }
+.g-text { overflow-wrap: anywhere; line-height: 1.7; }
+.g-existing { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; margin-top: 10px; }
+.g-existing:empty { display: none; }
+.g-thumb { position: relative; display: block; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; margin: 0 !important; animation: rise .25s ease both; }
+.g-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.g-thumb input { position: absolute; top: 8px; left: 8px; width: 20px; height: 20px; accent-color: #ef4444; }
+.g-thumb span { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; font-size: .72rem; text-align: center; background: rgba(0, 0, 0, .55); color: #fff; }
+.g-thumb:has(input:checked) { border-color: #ef4444; }
+.g-thumb:has(input:checked) img { opacity: .35; filter: grayscale(1); }
+.g-thumb.new { cursor: default; }
+.g-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .65); color: #fff; font-size: .9rem; cursor: pointer; }
+.g-x:hover { background: #ef4444; }
+input[type=time], input[type=date] { min-height: 46px; }
+@media (max-width: 600px) { .g-existing { grid-template-columns: repeat(3, 1fr); } .g-filter select { flex: 1 1 45%; } }

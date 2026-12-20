@@ -7,6 +7,7 @@ from .models import Dream, Dua, Profile
 
 MAX_IMAGES = 10
 MAX_ALBUM_IMAGES = 20
+MAX_GRATITUDE_IMAGES = 60
 MAX_IMAGE_MB = 15
 MAX_AVATAR_MB = 8
 
@@ -150,6 +151,27 @@ class PastForm(forms.Form):
         if kind == 'year' and not data.get('year'):
             self.add_error('year', "Yilni kiriting.")
         if not self.errors and not (data.get('title') or data.get('text') or data.get('images')):
+            raise forms.ValidationError("Matn yozing yoki kamida bitta rasm qo'shing.")
+        return data
+
+
+class GratitudeForm(forms.Form):
+    title = forms.CharField(required=False, max_length=120, widget=forms.TextInput(attrs={'placeholder': 'Sarlavha (ixtiyoriy)'}))
+    text = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 9, 'placeholder': 'Nimaga shukr qilyapsiz? Xohlagancha yozing...'}))
+    date = forms.DateField(widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'))
+    time = forms.TimeField(widget=forms.TimeInput(attrs={'type': 'time'}, format='%H:%M'), input_formats=['%H:%M', '%H:%M:%S'])
+    images = MultipleImageField(required=False)
+
+    def __init__(self, *args, existing_count=0, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.existing_count = existing_count
+
+    def clean_images(self):
+        return check_sizes(self.cleaned_data.get('images') or [], MAX_GRATITUDE_IMAGES, self.existing_count)
+
+    def clean(self):
+        data = super().clean()
+        if not self.errors and not (data.get('title') or data.get('text') or data.get('images') or self.existing_count):
             raise forms.ValidationError("Matn yozing yoki kamida bitta rasm qo'shing.")
         return data
 
