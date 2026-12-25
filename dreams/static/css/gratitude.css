@@ -3,11 +3,9 @@
 .g-filter input[type=search] { flex: 2 1 220px; width: auto; min-width: 0; }
 .g-filter select { flex: 1 1 140px; width: auto; min-width: 0; }
 .g-count { text-align: center; color: var(--muted); margin: 0 0 8px; }
-.g-group { margin: 26px 0 10px; font-size: 1.1rem; color: var(--lavender-400); text-align: center; }
 .g-card { animation: rise .4s ease both; transition: transform .25s, box-shadow .25s, border-color .25s; scroll-margin-top: 80px; }
 .g-card:hover { transform: translateY(-2px); border-color: var(--lavender-400); }
 .g-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-.g-when { display: flex; gap: 6px; flex-wrap: wrap; }
 .g-actions { display: flex; gap: 6px; align-items: center; }
 .g-actions form { margin: 0; }
 .g-text { overflow-wrap: anywhere; line-height: 1.7; }
@@ -24,3 +22,23 @@
 .g-x:hover { background: #ef4444; }
 input[type=time], input[type=date] { min-height: 46px; }
 @media (max-width: 600px) { .g-existing { grid-template-columns: repeat(3, 1fr); } .g-filter select { flex: 1 1 45%; } }
+
+/* Sarlavha qismi */
+.g-hero { max-width: 780px; margin: 0 auto 26px; }
+.g-ar { margin: 0; padding-top: 14px; font: 2.6rem/1.7 "Amiri", "Scheherazade New", "Noto Naskh Arabic", serif; color: var(--gold); }
+.g-filter, .g-thread { max-width: 780px; margin-left: auto; margin-right: auto; }
+
+/* Tasbeh ipi: har bir shukr — bitta dona */
+.g-thread { position: relative; display: block; padding-left: 34px; }
+.g-thread::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 9px; width: 2px; background: linear-gradient(var(--gold), var(--lavender-100) 60%, transparent); }
+.g-group { position: relative; margin: 26px 0 12px; font-size: 1.25rem; color: var(--lavender-600); }
+.g-group::before { content: ""; position: absolute; left: -29px; top: 50%; width: 8px; height: 8px; margin-top: -4px; transform: rotate(45deg); background: var(--gold); }
+.g-thread .g-card { position: relative; padding: 20px 22px; margin-bottom: 14px; }
+.g-thread .g-card::before { content: ""; position: absolute; left: -34px; top: 32px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0, var(--gold) 35%, var(--accent-a) 100%); box-shadow: 0 0 12px rgba(var(--accent-rgb), .7); }
+.g-when { display: flex; align-items: center; gap: 12px; }
+.g-when b { font-size: 2.1rem; line-height: 1; color: var(--gold); font-variant-numeric: tabular-nums; }
+.g-when span { font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.g-thread .mosaic img:only-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.g-thread .empty-box { margin-top: 10px; }
+@media (max-width: 600px) { .g-thread { padding-left: 26px; } .g-thread::before { left: 6px; } .g-group::before { left: -23px; } .g-thread .g-card { padding: 16px; } .g-thread .g-card::before { left: -26px; width: 14px; height: 14px; } .g-ar { font-size: 2.1rem; } }
+@media (prefers-reduced-motion: reduce) { .g-card { animation: none; transition: none; } }

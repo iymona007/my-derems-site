@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load dreams_tags %}
+{% block title %}{% if pk %}{% t "Maqsadni tahrirlash" %}{% else %}{% t "Yangi maqsad" %}{% endif %}{% endblock %}
+{% block content %}
+<div class="form-box wide">
+    <h2>🎯 {% if pk %}{% t "Maqsadni tahrirlash" %}{% else %}{% t "Yangi maqsad" %}{% endif %}</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}{{ form.non_field_errors }}
+        {% for f in form %}<div class="field"><label for="{{ f.id_for_label }}">{% t f.label %}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+        <button class="btn btn-primary">{% t "Saqlash" %}</button>
+        <a href="{% url 'goal_list' %}" class="btn btn-ghost">{% t "Bekor qilish" %}</a>
+    </form>
+</div>
+{% endblock %}

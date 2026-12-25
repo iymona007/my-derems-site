@@ -1,3 +1,4 @@
+from dreams.models import Dream
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -271,3 +272,35 @@ class GratitudeTests(TestCase):
         g = self.Gratitude.objects.get()
         self.client.post(reverse('gratitude_delete', args=[g.pk]))
         self.assertFalse(self.Gratitude.objects.exists())
+
+
+class GoalTests(TestCase):
+    def test_goal_flow_is_private(self):
+        owner = User.objects.create_user('g1', password='x-Pass-12345')
+        other = User.objects.create_user('g2', password='x-Pass-12345')
+        self.client.force_login(owner)
+        self.client.post(reverse('goal_add'), {'title': 'Kitob'})
+        goal = owner.goals.get()
+        self.client.post(reverse('goal_toggle', args=[goal.pk]))
+        goal.refresh_from_db()
+        self.assertTrue(goal.done)
+        self.client.post(reverse('step_add', args=[goal.pk]), {'text': 'Birinchi qadam'})
+        step = goal.steps.get()
+        self.client.post(reverse('step_toggle', args=[step.pk]))
+        step.refresh_from_db()
+        self.assertTrue(step.done)
+        self.client.force_login(other)
+        self.assertEqual(self.client.post(reverse('step_delete', args=[step.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse('goal_edit', args=[goal.pk])).status_code, 404)
+
+
+class DreamBoardTests(TestCase):
+    def test_board_shows_only_own_dreams(self):
+        me = User.objects.create_user('b1', password='x-Pass-12345')
+        other = User.objects.create_user('b2', password='x-Pass-12345')
+        Dream.objects.create(user=me, title='Mening orzum', description='a')
+        Dream.objects.create(user=other, title='Begona orzu', description='b')
+        self.client.force_login(me)
+        response = self.client.get(reverse('dream_board'))
+        self.assertContains(response, 'Mening orzum')
+        self.assertNotContains(response, 'Begona orzu')

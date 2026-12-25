@@ -224,3 +224,32 @@ class GratitudeImage(models.Model):
 
     class Meta:
         ordering = ['id']
+
+
+class GoalStep(models.Model):
+    goal = models.ForeignKey('Goal', on_delete=models.CASCADE, related_name='steps')
+    text = models.CharField('Qadam', max_length=200)
+    done = models.BooleanField('Bajarildi', default=False)
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return self.text
+
+
+class Goal(models.Model):
+    """Maqsadlar (faqat egasiga ko'rinadi)."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='goals')
+    title = models.CharField('Maqsad', max_length=150)
+    text = models.TextField('Izoh', blank=True)
+    deadline = models.DateField('Muddat', null=True, blank=True)
+    image = models.ImageField('Rasm', upload_to='goals/', blank=True)
+    done = models.BooleanField('Bajarildi', default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['done', models.F('deadline').asc(nulls_last=True), '-id']
+
+    def __str__(self):
+        return self.title

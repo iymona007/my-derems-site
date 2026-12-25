@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Orzular taxtasi" %}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Playfair+Display:wght@500&display=swap">
+<link rel="stylesheet" href="{% static 'css/board.css' %}">{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>📌 {% t "Orzular taxtasi" %}</h1>
+    <a href="{% url 'dream_create' %}" class="btn btn-primary">＋ {% t "Orzu qo'shish" %}</a>
+</section>
+<div class="frame"><div class="board">
+    <div class="pin title">{% t "Orzular" %}<i>{% t "taxtasi" %}</i>♥</div>
+    {% if goals %}
+    <a class="pin note beige clip list" href="{% url 'goal_list' %}">
+        <b>{% t "Maqsadlar" %}</b>
+        {% for g in goals %}<span>{% if g.done %}☑{% else %}☐{% endif %} {{ g.title }}</span>{% endfor %}
+    </a>
+    {% endif %}
+    {% for it in items %}
+        {% if it.note %}
+        <div class="pin note {{ it.color }}{% cycle '' ' tape' ' clip' %}">{% t it.note %}<small>♡</small></div>
+        {% elif it.image %}
+        <a class="pin photo{% cycle '' '' ' tape' ' clip' %}" href="{% url 'dream_detail' it.dream.pk %}">
+            <img src="{{ it.image.image.url }}" alt="" loading="lazy">
+            <span>{{ it.dream.title }}{% if it.dream.stage == 'achieved' %} ✓{% endif %}</span>
+        </a>
+        {% else %}
+        <a class="pin note cream" href="{% url 'dream_detail' it.dream.pk %}">{{ it.dream.title }}<small>{% if it.dream.stage == 'achieved' %}✓ {% t "Ushaldi" %}{% else %}♡{% endif %}</small></a>
+        {% endif %}
+    {% endfor %}
+</div></div>
+{% endblock %}

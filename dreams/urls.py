@@ -20,6 +20,18 @@ urlpatterns = [
     path('shukurlar/<int:pk>/edit/', views.gratitude_edit, name='gratitude_edit'),
     path('shukurlar/<int:pk>/delete/', views.gratitude_delete, name='gratitude_delete'),
 
+    path('maqsadlar/', views.goal_list, name='goal_list'),
+    path('maqsadlar/add/', views.goal_form, name='goal_add'),
+    path('maqsadlar/<int:pk>/edit/', views.goal_form, name='goal_edit'),
+    path('maqsadlar/<int:pk>/done/', views.goal_toggle, name='goal_toggle'),
+    path('maqsadlar/<int:pk>/delete/', views.goal_delete, name='goal_delete'),
+
+    path('maqsadlar/<int:pk>/qadam/', views.step_add, name='step_add'),
+    path('qadam/<int:pk>/done/', views.step_toggle, name='step_toggle'),
+    path('qadam/<int:pk>/delete/', views.step_delete, name='step_delete'),
+
+    path('taxta/', views.dream_board, name='dream_board'),
+
     path('duolar/', views.duolar, name='duolar'),
     path('maslahat/', views.advice_page, name='advice'),
     path('duolar/add/', views.dua_add, name='dua_add'),

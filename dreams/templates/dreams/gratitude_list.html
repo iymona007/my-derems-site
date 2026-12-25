@@ -3,8 +3,9 @@
 {% block title %}{% t "Shukurlar" %}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{% static 'css/gratitude.css' %}">{% endblock %}
 {% block content %}
-<section class="hero">
-    <h1>🌼 {% t "Shukurlar" %}</h1>
+<section class="hero g-hero">
+    <p class="g-ar" lang="ar" dir="rtl">الْحَمْدُ لِلّٰهِ</p>
+    <h1>{% t "Shukurlar" %}</h1>
     <p class="hint">{% t "Nimaga shukr qildingiz? Matn va rasmlar bilan, aniq sana va vaqti bilan yozib boring." %}</p>
     <a href="{% url 'gratitude_add' %}" class="btn btn-primary">＋ {% t "Yangi shukr" %}</a>
 </section>
@@ -26,16 +27,16 @@
 <p class="small g-count">{{ shown }} / {{ total }} {% t "ta shukr" %}</p>
 {% endif %}
 
-<div class="timeline">
+<div class="timeline g-thread">
 {% for grp in groups %}
-    <h2 class="g-group">🗓 {{ grp.year }} · {% t grp.month %}</h2>
+    <h2 class="g-group">{% t grp.month %} {{ grp.year }}</h2>
     {% for g in grp.entries %}
         <article class="form-box wide g-card" id="g-{{ g.pk }}">
             <div class="g-head">
-                <div class="g-when">
-                    <span class="badge">📅 {{ g.happened_at|date:"d.m.Y" }}</span>
-                    <span class="badge">🕐 {{ g.happened_at|date:"H:i" }}</span>
-                </div>
+                <time class="g-when" datetime="{{ g.happened_at|date:'c' }}">
+                    <b>{{ g.happened_at|date:"d" }}</b>
+                    <span>{{ g.happened_at|date:"d.m.Y" }}<br>{{ g.happened_at|date:"H:i" }}</span>
+                </time>
                 <div class="g-actions">
                     <a href="{% url 'gratitude_edit' g.pk %}" class="btn btn-ghost btn-sm" aria-label="{% t "Tahrirlash" %}">✏️</a>
                     <form method="post" action="{% url 'gratitude_delete' g.pk %}" class="inline-form" data-confirm="{% t "O'chirilsinmi?" %}">
@@ -52,7 +53,7 @@
     {% endfor %}
 {% empty %}
     <div class="empty-box">
-        <div class="big">🌼</div>
+        <div class="big">📿</div>
         <p>{% if q or year or month %}{% t "Hech narsa topilmadi." %}{% else %}{% t "Hali shukr yozilmagan. Bugun nimaga shukr qilasiz?" %}{% endif %}</p>
         <a class="btn btn-primary" href="{% url 'gratitude_add' %}">＋ {% t "Yangi shukr" %}</a>
     </div>

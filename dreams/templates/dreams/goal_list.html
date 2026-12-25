@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static dreams_tags %}
+{% block title %}{% t "Maqsadlar" %}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/goals.css' %}">{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>🎯 {% t "Maqsadlar" %}</h1>
+    <a href="{% url 'goal_add' %}" class="btn btn-primary">＋ {% t "Yangi maqsad" %}</a>
+</section>
+<div class="goals">
+{% if total %}
+    <p class="goal-sum">{% t "Bajarildi" %}: <b>{{ done }} / {{ total }}</b></p>
+    <progress max="100" value="{{ percent }}" aria-label="{% t "Bajarildi" %}">{{ percent }}%</progress>
+    <nav class="goal-tabs">
+        <a class="btn btn-sm {% if show != 'done' and show != 'active' %}btn-primary{% else %}btn-ghost{% endif %}" href="?">{% t "Hammasi" %}</a>
+        <a class="btn btn-sm {% if show == 'active' %}btn-primary{% else %}btn-ghost{% endif %}" href="?show=active">{% t "Jarayonda" %}</a>
+        <a class="btn btn-sm {% if show == 'done' %}btn-primary{% else %}btn-ghost{% endif %}" href="?show=done">{% t "Bajarildi" %}</a>
+    </nav>
+{% endif %}
+{% for g in page.object_list %}
+    <article id="goal-{{ g.pk }}" class="form-box wide goal{% if g.done %} done{% endif %}">
+        <h3>{{ g.title }}</h3>
+        {% if g.deadline %}<span class="badge">📅 {{ g.deadline|date:"d.m.Y" }}</span>{% endif %}
+        {% if g.text %}<p class="detail-text">{{ g.text|linebreaksbr }}</p>{% endif %}
+        {% if g.image %}<div class="mosaic"><img src="{{ g.image.url }}" alt="{{ g.title }}" loading="lazy"></div>{% endif %}
+        {% if g.steps.all %}
+        <ol class="steps">
+            {% for s in g.steps.all %}
+            <li class="{% if s.done %}ok{% endif %}">
+                <form method="post" action="{% url 'step_toggle' s.pk %}">{% csrf_token %}<button class="tick" aria-pressed="{{ s.done|yesno:'true,false' }}" aria-label="{% t "Bajarildi" %}: {{ s.text }}">{% if s.done %}✓{% endif %}</button></form>
+                <span>{{ s.text }}</span>
+                <form method="post" action="{% url 'step_delete' s.pk %}">{% csrf_token %}<button class="step-x" aria-label="{% t "O'chirish" %}: {{ s.text }}">✕</button></form>
+            </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+        <form method="post" action="{% url 'step_add' g.pk %}" class="step-add">{% csrf_token %}
+            <input type="text" name="text" maxlength="200" required placeholder="{% t "Keyingi qadam..." %}" aria-label="{% t "Qadam" %}">
+            <button class="btn btn-ghost btn-sm">＋ {% t "Qadam" %}</button>
+        </form>
+        <div class="goal-actions">
+            <form method="post" action="{% url 'goal_toggle' g.pk %}">{% csrf_token %}<button class="btn btn-sm {% if g.done %}btn-ghost{% else %}btn-primary{% endif %}">{% if g.done %}{% t "Qaytarish" %}{% else %}✓ {% t "Bajarildi" %}{% endif %}</button></form>
+            <a href="{% url 'goal_edit' g.pk %}" class="btn btn-ghost btn-sm" aria-label="{% t "Tahrirlash" %}">✏️</a>
+            <form method="post" action="{% url 'goal_delete' g.pk %}" data-confirm="{% t "O'chirilsinmi?" %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" aria-label="{% t "O'chirish" %}">🗑</button></form>
+        </div>
+    </article>
+{% empty %}
+    <div class="empty-box"><div class="big">🎯</div><p>{% if total %}{% t "Hech narsa topilmadi." %}{% else %}{% t "Hali maqsad yo'q. Birinchisini yozing." %}{% endif %}</p></div>
+{% endfor %}
+</div>
+{% include 'dreams/_pagination.html' with pg=page %}
+{% endblock %}

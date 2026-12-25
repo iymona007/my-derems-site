@@ -40,6 +40,8 @@
                 <a href="{% url 'bottle_list' %}" class="{% if cur == 'bottle_list' or cur == 'bottle_create' or cur == 'bottle_detail' %}active{% endif %}"><span class="ico">🍾</span><span>{% t "Shishalar" %}</span></a>
                 <a href="{% url 'past_list' %}" class="{% if cur == 'past_list' or cur == 'past_add' %}active{% endif %}"><span class="ico">🕰️</span><span>{% t "O'tmish" %}</span></a>
                 <a href="{% url 'gratitude_list' %}" class="{% if cur == 'gratitude_list' or cur == 'gratitude_add' or cur == 'gratitude_edit' %}active{% endif %}"><span class="ico">🌼</span><span>{% t "Shukurlar" %}</span></a>
+                <a href="{% url 'dream_board' %}" class="{% if cur == 'dream_board' %}active{% endif %}"><span class="ico">📌</span><span>{% t "Orzular taxtasi" %}</span></a>
+                <a href="{% url 'goal_list' %}" class="{% if cur == 'goal_list' or cur == 'goal_add' or cur == 'goal_edit' %}active{% endif %}"><span class="ico">🎯</span><span>{% t "Maqsadlar" %}</span></a>
                 <a href="{% url 'album' %}" class="{% if cur == 'album' %}active{% endif %}"><span class="ico">🖼️</span><span>{% t "Albom" %}</span></a>
                 <div class="side-label">📚 {% t "Til o'rganish" %}</div>
                 <a href="{% url 'learn_home' %}" class="{% if cur == 'learn_home' or cur == 'learn_language' or cur == 'learn_language_edit' %}active{% endif %}"><span class="ico">🎓</span><span>{% t "Bosh sahifa" %}</span></a>

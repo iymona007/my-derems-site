@@ -773,3 +773,25 @@ _SHUKR = [
 ]
 for _uz, _en, _ru in _SHUKR:
     TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+# ---------- Maqsadlar ----------
+for _uz, _en, _ru in [
+    ("Maqsadlar", "Goals", "Цели"), ("Yangi maqsad", "New goal", "Новая цель"),
+    ("Maqsadni tahrirlash", "Edit goal", "Редактировать цель"), ("Maqsad", "Goal", "Цель"),
+    ("Izoh", "Note", "Заметка"), ("Muddat", "Deadline", "Срок"), ("Rasm", "Picture", "Фото"),
+    ("Bajarildi", "Done", "Выполнено"), ("Qaytarish", "Undo", "Вернуть"), ("Jarayonda", "In progress", "В процессе"),
+    ("Hammasi", "All", "Все"), ("Hali maqsad yo'q. Birinchisini yozing.", "No goals yet. Write your first one.", "Целей пока нет. Запишите первую."),
+]:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+for _uz, _en, _ru in [("Qadam", "Step", "Шаг"), ("Keyingi qadam...", "Next step...", "Следующий шаг...")]:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+for _uz, _en, _ru in [("Orzular taxtasi", "Dream board", "Доска желаний"), ("Ushaldi", "Achieved", "Сбылось"),
+                      ("Taxta hali bo'sh. Birinchi orzungizni qo'shing.", "The board is empty. Add your first dream.", "Доска пока пуста. Добавьте первую мечту.")]:
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+for _uz, (_en, _ru) in {'Orzularim sari qadam-baqadam': ('Step by step to my dreams', 'Шаг за шагом к мечтам'), 'Bugun intizom, ertaga erkinlik': ('Discipline today, freedom tomorrow', 'Сегодня дисциплина, завтра свобода'), "Kichik qadamlar, katta o'zgarishlar": ('Small steps, big changes', 'Маленькие шаги, большие перемены'), 'Rejasiz maqsad shunchaki orzu': ('A goal without a plan is just a wish', 'Цель без плана — просто желание'), "Mukammallik emas, olg'a siljish": ('Progress, not perfection', 'Прогресс, а не идеал'), "Jim ishla, natija o'zi gapirsin": ('Work quietly, let results speak', 'Работай тихо, пусть говорят результаты'), 'Orzular': ('Dreams', 'Мечты')}.items():
+    TRANSLATIONS.setdefault(_uz, {'en': _en, 'ru': _ru})
+
+TRANSLATIONS.setdefault("taxtasi", {'en': 'board', 'ru': 'желаний'})

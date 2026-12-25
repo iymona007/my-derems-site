@@ -24,13 +24,13 @@ from universe.services import XP_ACHIEVED, XP_NEW_DREAM, award, today_mission
 from .choices import CATEGORIES, MOODS, STAGES
 from .dua_seed import ensure_presets
 from .duas import CATEGORIES, CATEGORY_MAP, DUAS
-from .forms import DreamForm, DuaForm, GratitudeForm, PastForm, ProfileForm, SettingsForm, UploadForm
+from .forms import GoalForm, DreamForm, DuaForm, GratitudeForm, PastForm, ProfileForm, SettingsForm, UploadForm
 from PIL import Image
 
 from .i18n import VALID_LANGS, VALID_THEMES, get_prefs, render, tr
 from .advice import ADVICE, ADVICE_DUA, ADVICE_INTRO
 from .palette import custom_theme_css, extract_palette
-from .models import Comment, Dream, DreamImage, Dua, DuaFavorite, Gratitude, GratitudeImage, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
+from .models import GoalStep, Goal, Comment, Dream, DreamImage, Dua, DuaFavorite, Gratitude, GratitudeImage, Habit, HabitLog, PastEntry, PastImage, Photo, Profile
 from .quotes import QUOTES
 
 logger = logging.getLogger(__name__)
@@ -197,7 +197,7 @@ def feed(request):
     selected = {}
     for field, choices in (('category', CATEGORIES), ('stage', STAGES), ('mood', MOODS)):
         value = request.GET.get(field, '')
-        if value in dict(choices):
+        if value in {item[0] for item in choices}:
             qs = qs.filter(**{field: value})
         else:
             value = ''
@@ -217,9 +217,9 @@ def feed(request):
         'stages': STAGES,
         'moods': MOODS,
         'custom_chips': custom_chips(),
-        'category': selected['category'],
-        'stage': selected['stage'],
-        'mood': selected['mood'],
+        'categories': [(item[0], item[1] + " " + item[2]) for item in CATEGORIES],
+        'stages': STAGES,
+        'moods': MOODS,
     })
 
 
@@ -963,3 +963,107 @@ def gratitude_delete(request, pk):
     g.delete()
     messages.success(request, T(request, "O'chirildi."))
     return redirect('gratitude_list')
+
+
+# ---------- Maqsadlar ----------
+@login_required
+def goal_list(request):
+    base = Goal.objects.filter(user=request.user)
+    show = request.GET.get('show')
+    qs = base.filter(done=show == 'done') if show in ('done', 'active') else base
+    page, qs_str = paginate(request, qs.prefetch_related('steps'), per_page=20)
+    total, done = base.count(), base.filter(done=True).count()
+    return render(request, 'dreams/goal_list.html', {
+        'page': page, 'qs_str': qs_str, 'show': show, 'total': total, 'done': done,
+        'percent': round(done * 100 / total) if total else 0,
+    })
+
+
+@login_required
+def goal_form(request, pk=None):
+    goal = get_object_or_404(Goal, pk=pk, user=request.user) if pk else Goal(user=request.user)
+    form = GoalForm(request.POST or None, request.FILES or None, instance=goal)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, T(request, "Saqlandi."))
+        return redirect('goal_list')
+    return render(request, 'dreams/goal_form.html', {'form': form, 'pk': pk})
+
+
+@login_required
+@require_POST
+def goal_toggle(request, pk):
+    goal = get_object_or_404(Goal, pk=pk, user=request.user)
+    goal.done = not goal.done
+    goal.save(update_fields=['done'])
+    return redirect('goal_list')
+
+
+@login_required
+@require_POST
+def goal_delete(request, pk):
+    goal = get_object_or_404(Goal, pk=pk, user=request.user)
+    if goal.image:
+        goal.image.delete(save=False)
+    goal.delete()
+    return redirect('goal_list')
+
+
+def _back_to_goal(pk):
+    return redirect(f"{reverse('goal_list')}#goal-{pk}")
+
+
+@login_required
+@require_POST
+def step_add(request, pk):
+    goal = get_object_or_404(Goal, pk=pk, user=request.user)
+    text = request.POST.get('text', '').strip()[:200]
+    if text:
+        goal.steps.create(text=text)
+    return _back_to_goal(pk)
+
+
+@login_required
+@require_POST
+def step_toggle(request, pk):
+    step = get_object_or_404(GoalStep, pk=pk, goal__user=request.user)
+    step.done = not step.done
+    step.save(update_fields=['done'])
+    return _back_to_goal(step.goal_id)
+
+
+@login_required
+@require_POST
+def step_delete(request, pk):
+    step = get_object_or_404(GoalStep, pk=pk, goal__user=request.user)
+    goal_id = step.goal_id
+    step.delete()
+    return _back_to_goal(goal_id)
+
+
+BOARD_NOTES = [
+    ("Orzularim sari qadam-baqadam", "pink"), ("Bugun intizom, ertaga erkinlik", "black"),
+    ("Kichik qadamlar, katta o'zgarishlar", "cream"), ("Rejasiz maqsad shunchaki orzu", "beige"),
+    ("Mukammallik emas, olg'a siljish", "sage"), ("Jim ishla, natija o'zi gapirsin", "black"),
+]
+
+
+@login_required
+def dream_board(request):
+    """Orzular taxtasi: rasmlar, qog'ozchalar va maqsadlar bitta devorda."""
+    cards = []
+    for dream in Dream.objects.filter(user=request.user).prefetch_related('images'):
+        images = list(dream.images.all())
+        for image in images or [None]:
+            cards.append({'dream': dream, 'image': image})
+    # Har ikki orzudan keyin bitta shior qog'ozi
+    items = []
+    for i in range(max(len(cards), len(BOARD_NOTES) * 2)):
+        if i < len(cards):
+            items.append(cards[i])
+        if i % 2 == 1 and i // 2 < len(BOARD_NOTES):
+            text, color = BOARD_NOTES[i // 2]
+            items.append({'note': text, 'color': color})
+    return render(request, 'dreams/board.html', {
+        'items': items, 'goals': Goal.objects.filter(user=request.user)[:6],
+    })

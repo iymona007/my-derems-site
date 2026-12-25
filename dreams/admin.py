@@ -36,3 +36,6 @@ admin.site.register(Profile)
 admin.site.register(Comment)
 admin.site.register(Dua)
 admin.site.register(Photo)
+
+from .models import Goal
+admin.site.register(Goal)

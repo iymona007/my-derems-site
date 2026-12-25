@@ -1,0 +1,24 @@
+.goals { max-width: 780px; margin: 0 auto; }
+.goal-sum { margin: 0 0 6px; color: var(--muted); }
+.goals progress { width: 100%; height: 10px; border: 0; border-radius: 9px; overflow: hidden; background: var(--track); }
+.goals progress::-webkit-progress-bar { background: var(--track); }
+.goals progress::-webkit-progress-value { background: var(--gold); }
+.goals progress::-moz-progress-bar { background: var(--gold); }
+.goal-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.goals .goal { padding: 20px 22px; margin-bottom: 14px; overflow-wrap: anywhere; }
+.goal.done { border-color: var(--gold); }
+.goal.done h3 { text-decoration: line-through; color: var(--muted); }
+.goal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.goal-actions form { margin: 0; }
+.goal .mosaic img { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.steps { list-style: none; margin: 14px 0 0; padding: 0; }
+.steps li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.steps form { margin: 0; }
+.steps span { flex: 1; min-width: 0; }
+.steps li.ok span { text-decoration: line-through; color: var(--muted); }
+.tick, .step-x { width: 32px; height: 32px; flex: none; cursor: pointer; color: inherit; background: transparent; }
+.tick { border: 2px solid var(--gold); border-radius: 50%; }
+.ok .tick { background: var(--gold); color: #1d1b3a; }
+.step-x { border: 0; color: var(--muted); }
+.step-add { display: flex; gap: 8px; margin: 12px 0 0; }
+.step-add input { flex: 1; min-width: 0; }

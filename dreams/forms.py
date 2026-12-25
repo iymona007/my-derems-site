@@ -3,7 +3,7 @@ import datetime
 from django import forms
 
 from .choices import PAST_KINDS
-from .models import Dream, Dua, Profile
+from .models import Goal, Dream, Dua, Profile
 
 MAX_IMAGES = 10
 MAX_ALBUM_IMAGES = 20
@@ -187,3 +187,17 @@ class UploadForm(forms.Form):
         if not files:
             raise forms.ValidationError("Kamida bitta rasm tanlang.")
         return files
+
+
+class GoalForm(forms.ModelForm):
+    class Meta:
+        model = Goal
+        fields = ['title', 'text', 'deadline', 'image']
+        widgets = {'deadline': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+                   'text': forms.Textarea(attrs={'rows': 5})}
+
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image and 'image' in self.files:
+            check_sizes([image], 1)
+        return image
